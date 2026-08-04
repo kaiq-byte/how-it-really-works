@@ -30,7 +30,7 @@ cada tipo de dado.
 | String    | Qualquer texto, não pode ficar vazio          | `ola mundo`             |
 | Array     | Itens separados por vírgula, sem vírgula sobrando no final | `"abc",123` |
 
-Dicas específicas de Array:
+Array:
 - Texto dentro de aspas duplas vira string: `"abc"`.
 - `true` e `false` (sem aspas) viram booleano.
 - Qualquer coisa que pareça número vira número.
@@ -38,8 +38,7 @@ Dicas específicas de Array:
   meio (`1,,3`) — a validação bloqueia os dois casos antes de gravar na heap.
 - Arrays dentro de arrays (`1,[2,3]`) não são suportados.
 
-Se algo estiver fora desse formato, o programa agora mostra uma mensagem
-de erro em vez de gravar dado incorreto ou quebrar.
+Endereços são guardados em um byte para simplificação
 
 ## O que foi feito por IA
 
