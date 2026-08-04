@@ -27,13 +27,6 @@ function charParaAscii(char) {
 }
 
 
-// 8 byte pra qualquer tipo de numero
-// 1 byte para cada char
-// 1 byte para boolean
-// array 1 endereço pra cada ponteiro dos dados
-
-
-// Reserva uma quantidade de endereços passada e retorna eles
 function reservaEndereço(qntd) {
     const ultimoEndereco = Object.keys(heapMemory).at(-1)
     let ultimoEnderecoEmNumero = hexParaNumero(ultimoEndereco)
@@ -318,11 +311,6 @@ function criaVariavelNaHeap () {
 
     escreveStack(enderecoCriado)
 
-
-    console.log(heapMemory)
-    console.log(stackMemory)
-
-
     renderizaHeap()
     renderizaStack()
 }
@@ -383,7 +371,6 @@ function renderizaStack() {
 
     for (const [chave, valor] of Object.entries(stackMemory)) {
 
-        // ignora o endereço inicial vazio
         if (chave == "0xFFFF") continue
 
 
