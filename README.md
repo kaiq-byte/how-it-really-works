@@ -14,7 +14,7 @@ Every visualization is a self-contained web page, available in **English and Por
 |---|---|---|
 | Operating systems | [The disk doesn't know what a file is](filesystem/) | How a filesystem turns files and directories into metadata and blocks on disk. |
 | Memory | [Stack & Heap simulator](memory/) | Declare integers, strings and arrays and watch the bytes and hex addresses written to the heap, with the pointer kept on the stack. |
-| Networking | [Packet ↔ Socket ↔ Process](networking/pacote-socket-processo.html) | Why "the packet goes to the process" is misleading: there is always a socket in between. |
+| Networking | [The accept queue inside the struct](networking/dos-bytes-ao-processo.html) | Run a Python TCP server (`socket`, `bind`, `listen`, `accept`, `recv`, `sendall`) one line at a time and watch the kernel's structs, the accept queue, the fd table and the hash tables change. |
 | Networking | [NETMAP: packet routing](networking/netmap.html) | A fictional network of clients, routers, ISPs and a backbone, with packets animated hop by hop. |
 | Networking | [Reliable data transfer (rdt3.0)](networking/rdt3.0.html) | Stop-and-wait, ACK/NAK, sequence numbers and timeouts over a channel that corrupts and loses packets. |
 
@@ -57,7 +57,7 @@ Cada visualização é uma página web autocontida, disponível em **português 
 |---|---|---|
 | Sistemas operacionais | [O disco não sabe o que é um arquivo](filesystem/) | Como um sistema de arquivos transforma arquivos e diretórios em metadados e blocos no disco. |
 | Memória | [Simulador de Stack & Heap](memory/) | Declare inteiros, strings e arrays e veja os bytes e endereços hexadecimais gravados na heap, com o ponteiro guardado na stack. |
-| Redes | [Pacote ↔ Socket ↔ Processo](networking/pacote-socket-processo.html) | Por que "o pacote vai para o processo" é enganoso: sempre existe um socket no meio. |
+| Redes | [Fila do accept na struct](networking/dos-bytes-ao-processo.html) | Execute um servidor TCP em Python (`socket`, `bind`, `listen`, `accept`, `recv`, `sendall`) linha por linha e veja as structs do kernel, a fila do accept, a tabela de fds e as tabelas hash mudando. |
 | Redes | [NETMAP: roteamento de pacotes](networking/netmap.html) | Uma rede fictícia de clientes, roteadores, ISPs e um backbone, com pacotes animados salto a salto. |
 | Redes | [Transferência confiável de dados (rdt3.0)](networking/rdt3.0.html) | Stop-and-wait, ACK/NAK, números de sequência e timeouts num canal que corrompe e perde pacotes. |
 

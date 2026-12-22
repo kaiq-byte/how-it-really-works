@@ -1,0 +1,646 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title data-en="The accept queue inside the struct">Fila do accept na struct</title>
+<script src="../assets/i18n.js"></script>
+<meta name="claude:search" content="Página interativa em português que executa, uma seta por vez, um servidor TCP em Python com socket, bind, listen e um laço for com accept, recv e sendall. À direita mostra as structs do kernel Linux abertas (sock, inet_sock, inet_connection_sock e tcp_sock do porteiro e de cada conexão), a fila de conexões prontas, a tabela de fds e as tabelas hash mudando a cada linha. Tema escuro, estilo de depurador passo a passo.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{
+  /* plano: mundo escuro único, estilo depurador. Azul = linha executada, roxo = fds, A-D = clientes */
+  --bg:#0d1117; --panel:#151b24; --panel2:#1b2331; --bd:#2b3442; --tx:#e6edf3; --mu:#8b95a3;
+  --blue:#58a6ff; --purple:#bc8cff; --yellow:#f2cc60; --green:#56d364; --orange:#ffa657; --red:#f85149;
+  --A:#39c5cf; --B:#56d364; --C:#ffa657; --D:#f778ba;
+  --sans:"IBM Plex Sans",system-ui,-apple-system,"Segoe UI",sans-serif;
+  --mono:"IBM Plex Mono",ui-monospace,"DejaVu Sans Mono",Menlo,monospace;
+  color-scheme:dark;
+}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg);color:var(--tx);font:15px/1.5 var(--sans)}
+h1,h2,h3{margin:0;font-weight:600;text-wrap:balance}
+button{font:inherit}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+.wrap{max-width:1560px;margin:0 auto;padding:18px 20px 40px}
+.top{display:flex;flex-wrap:wrap;align-items:baseline;gap:6px 18px;margin-bottom:16px}
+.top h1{font-size:22px}
+.top p{margin:0;color:var(--mu);font-size:14px}
+.grid{display:grid;grid-template-columns:minmax(0,4.5fr) minmax(0,7fr);gap:18px;align-items:start}
+@media (max-width:1020px){.grid{grid-template-columns:1fr}}
+.card{background:var(--panel);border:1px solid var(--bd);border-radius:12px}
+.cap{font-size:12px;letter-spacing:.04em;text-transform:uppercase;color:var(--mu);font-weight:500}
+</style>
+<div class="wrap">
+  <div class="top">
+    <h1><span lang="pt">Fila do accept na struct</span><span lang="en">The accept queue inside the struct</span></h1>
+    <p><span lang="pt">Cada seta executa uma linha do servidor. À direita, o que o kernel faz na memória.</span><span lang="en">Each arrow runs one line of the server. On the right, what the kernel does in memory.</span></p>
+  </div>
+  <div class="grid">
+    <div class="leftcol" id="left">
+
+<style>
+.leftcol{display:flex;flex-direction:column;gap:14px;min-width:0;position:sticky;top:12px;max-height:calc(100vh - 24px);overflow:auto;padding-right:2px}
+@media (max-width:1020px){.leftcol{position:static;max-height:none}}
+.codehead{display:flex;align-items:center;justify-content:space-between;padding:10px 14px 8px}
+.badge{font:500 12px/1 var(--mono);padding:5px 9px;border-radius:999px;border:1px solid var(--bd);color:var(--mu);transition:all .3s}
+.badge.run{color:var(--green);border-color:rgba(86,211,100,.45)}
+.badge.sleep{color:var(--orange);border-color:rgba(255,166,87,.6);background:rgba(255,166,87,.1)}
+.badge.done{color:var(--mu)}
+.code{padding:0 0 8px;font:13px/1 var(--mono);overflow-x:auto}
+.ln{display:flex;align-items:center;height:32px;border-left:3px solid transparent;white-space:pre;min-width:max-content;width:100%;transition:background .3s}
+.ln .mk{width:22px;text-align:center;color:var(--mu);font-size:11px}
+.ln .no{width:20px;text-align:right;color:#4b5563;padding-right:12px}
+.ln .txt{padding-right:12px}
+.ln.ind .txt{padding-left:24px}
+.ln.cur{background:rgba(88,166,255,.15);border-left-color:var(--blue)}
+.ln.cur .mk{color:var(--blue)}
+.ln.cur .mk::before{content:"▶"}
+.ln.next:not(.cur) .mk::before{content:"▷"}
+.ln.next.cur{box-shadow:inset 0 0 0 1px rgba(88,166,255,.5)}
+.ln .zz{margin-left:auto;margin-right:12px;font:500 12px var(--mono);color:var(--orange);opacity:0;transition:opacity .3s}
+.ln.sleep .zz{opacity:1}
+.ln .ret{margin-left:auto;margin-right:12px;font:400 12px var(--mono);color:#59636f}
+.kw{color:#ff7b72;font-style:normal}.st{color:#a5d6ff;font-style:normal}
+.legend{padding:0 14px 10px;color:var(--mu);font-size:12.5px}
+.ctl{display:flex;gap:8px;align-items:stretch}
+.btn{background:var(--panel2);color:var(--tx);border:1px solid var(--bd);border-radius:10px;padding:10px 16px;cursor:pointer;font-weight:500;transition:border-color .2s,background .2s}
+.btn:hover:not(:disabled){border-color:#4a586b}
+.btn:focus-visible{outline:2px solid var(--blue);outline-offset:2px}
+.btn:disabled{opacity:.35;cursor:default}
+.btn.go{flex:1;text-align:left;background:rgba(88,166,255,.14);border-color:rgba(88,166,255,.55);display:flex;flex-direction:column;gap:2px;min-width:0}
+.btn.go small{font:500 11.5px var(--sans);letter-spacing:.04em;text-transform:uppercase;color:var(--blue)}
+.btn.go span{font:500 13px/1.35 var(--mono);overflow-wrap:anywhere}
+.btn.go.net{background:rgba(255,166,87,.12);border-color:rgba(255,166,87,.6)}
+.btn.go.net small{color:var(--orange)}
+.prog{display:flex;align-items:center;gap:10px;color:var(--mu);font-size:13px}
+.bar{flex:1;height:5px;border-radius:3px;background:var(--panel2);overflow:hidden}
+.bar i{display:block;height:100%;width:0;background:var(--blue);transition:width .4s}
+.narr{padding:14px 16px;min-height:132px}
+.narr .tag{display:inline-block;font:500 12px var(--mono);color:var(--blue);margin-bottom:6px}
+.narr .tag.net{color:var(--orange)}
+.narr h3{font-size:16px;margin-bottom:4px}
+.narr p{margin:0;color:#c9d1d9;font-size:14.5px}
+.log{padding:10px 14px 12px}
+.log ol{list-style:none;margin:6px 0 0;padding:0;display:flex;flex-direction:column;gap:6px;min-height:40px}
+.log li{font-size:13.5px;color:#c9d1d9;padding-left:14px;position:relative;line-height:1.45}
+.log li::before{content:"";position:absolute;left:0;top:.55em;width:6px;height:6px;border-radius:50%;background:var(--mu)}
+.log li.new{animation:slide .45s ease-out}
+.log li:last-child::before{background:var(--yellow)}
+@keyframes slide{from{opacity:0;transform:translateX(-8px)}to{opacity:1;transform:none}}
+@keyframes flash{0%{box-shadow:0 0 0 2px var(--yellow),0 0 16px rgba(242,204,96,.45);background-color:rgba(242,204,96,.32)}100%{box-shadow:0 0 0 0 transparent;background-color:transparent}}
+.flash{animation:flash 1.5s ease-out}
+.card.flash,.tile.flash,.fd.flash,.hbox.flash{animation:flashb 1.3s ease-out}
+@keyframes flashb{0%{box-shadow:0 0 0 2px var(--yellow),0 0 16px rgba(242,204,96,.4)}100%{box-shadow:0 0 0 0 transparent}}
+</style>
+      <div class="card">
+        <div class="codehead"><span class="cap"><span lang="pt">Servidor (Python)</span><span lang="en">Server (Python)</span></span><span class="badge run" id="proc" data-k="proc">executando</span></div>
+        <div class="code" id="code"></div>
+        <div class="legend"><span lang="pt">▶ linha que acabou de rodar · ▷ próxima linha</span><span lang="en">▶ line that just ran · ▷ next line</span></div>
+      </div>
+      <div class="ctl">
+        <button class="btn" id="prev" aria-label="Voltar um passo" data-en-aria-label="Go back one step">←</button>
+        <button class="btn go" id="next"><small id="nextTag">Executar linha</small><span id="nextTxt"></span></button>
+        <button class="btn" id="reset" aria-label="Recomeçar" data-en-aria-label="Start over">↺</button>
+      </div>
+      <div class="prog"><span id="counter">passo 0 / 0</span><div class="bar"><i id="barfill"></i></div></div>
+      <div class="card narr" id="narr"></div>
+      <div class="card log"><span class="cap"><span lang="pt">O que o kernel fez neste passo</span><span lang="en">What the kernel did in this step</span></span><ol id="log"></ol></div>
+    </div>
+
+<style>
+.right{position:relative;display:flex;flex-direction:column;gap:14px;min-width:0}
+#links{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;overflow:visible;z-index:2}
+.sec{padding:12px 14px}
+.fds{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:8px;margin-top:8px}
+.fd{border:1px solid var(--bd);border-radius:8px;padding:7px 8px;background:var(--panel2);min-height:56px;transition:all .35s}
+.fd .n{font:600 13px var(--mono);color:var(--mu)}
+.fd .o{font:500 12px var(--mono);margin-top:3px;color:var(--mu);overflow-wrap:anywhere}
+.fd.std .o{color:#6b7684}
+.fd.free{opacity:.4;border-style:dashed}
+.fd.s{border-color:var(--purple);background:rgba(188,140,255,.12)}
+.fd.s .n,.fd.s .o{color:var(--purple)}
+.fd.own{border-color:var(--c);background:color-mix(in srgb,var(--c) 14%,var(--panel2))}
+.fd.own .n,.fd.own .o{color:var(--c)}
+.qcard{padding:10px 14px 14px}
+.qcard .cap{display:block}
+.belt{position:relative;margin-top:8px;height:56px;border:1px solid var(--bd);border-radius:10px;background:#101620;overflow:hidden}
+.belt .hd{position:absolute;left:10px;top:50%;transform:translateY(-50%);font:500 11.5px/1.3 var(--mono);color:var(--yellow);width:104px}
+.belt .tl{position:absolute;right:10px;top:50%;transform:translateY(-50%);font:400 11.5px var(--mono);color:#59636f;text-align:right}
+.chip{position:absolute;top:11px;left:0;width:62px;height:32px;border-radius:8px;display:flex;align-items:center;justify-content:center;font:600 13px var(--mono);color:#0d1117;background:var(--c);transition:transform .7s cubic-bezier(.3,.7,.3,1),opacity .5s;opacity:0;z-index:1}
+.tiles{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin-top:10px}
+.tile{display:block;text-align:left;color:var(--tx);border:1px solid var(--c);border-radius:10px;padding:7px 10px;background:color-mix(in srgb,var(--c) 8%,var(--panel));cursor:pointer;transition:opacity .5s,box-shadow .3s}
+.tile.ghost{opacity:.35;border-style:dashed;cursor:default}
+.tile.sel{box-shadow:0 0 0 2px var(--c)}
+.tile b{display:block;font:600 12.5px var(--mono);color:var(--c)}
+.tile span{display:block;font:400 11.5px var(--mono);color:var(--mu);margin-top:1px}
+.tile:focus-visible{outline:2px solid var(--blue);outline-offset:2px}
+.pair{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px;align-items:start}
+@media (max-width:700px){.pair{grid-template-columns:1fr}.tiles{grid-template-columns:repeat(2,1fr)}.fds{grid-template-columns:repeat(3,1fr)}}
+.stc{padding:0;overflow:hidden;transition:opacity .4s,filter .4s;--c:var(--blue)}
+.stc.ghost{opacity:.4;border-style:dashed}
+.stc.dead{opacity:.6;filter:grayscale(.5)}
+.stc.kidc{border-color:var(--c)}
+.sth{display:flex;justify-content:space-between;align-items:baseline;gap:8px;padding:9px 12px 3px;background:color-mix(in srgb,var(--c) 16%,var(--panel))}
+.sth b{font:600 13px var(--mono);color:var(--c)}
+.sth span{font:500 11.5px var(--mono);color:var(--purple);white-space:nowrap}
+.stn{padding:0 12px 8px;background:color-mix(in srgb,var(--c) 16%,var(--panel));font-size:12px;color:var(--mu)}
+.stsec{border-top:1px solid var(--bd)}
+.stsec h5{margin:0;padding:4px 12px;font:600 12px var(--mono);color:var(--blue);background:rgba(88,166,255,.07)}
+.fr{display:flex;flex-wrap:wrap;justify-content:space-between;gap:0 10px;padding:1.5px 12px;font:11.5px/1.5 var(--mono)}
+.fk{color:var(--mu)}
+.fv{margin-left:auto;text-align:right;padding:0 4px;border-radius:4px;color:var(--tx);overflow-wrap:anywhere}
+.fv.ok{color:var(--green)}.fv.warn{color:var(--orange)}.fv.mu{color:#59636f}
+.stbody>.stsec:last-child{padding-bottom:6px}
+.chgline{padding:5px 12px;font:500 12px var(--mono);color:var(--yellow);background:rgba(242,204,96,.07);border-top:1px solid var(--bd);min-height:27px}
+.fr{transition:opacity .35s,background-color .35s}
+.fr.still{opacity:.32}
+.fr.chg{background:rgba(242,204,96,.14);box-shadow:inset 3px 0 0 var(--yellow)}
+.fr.chg .fk{color:var(--tx);font-weight:600}
+.fr.chg .fv{color:var(--yellow)}
+.fr.chg .fv.ok{color:var(--green)}
+.old{color:#7d8590;text-decoration:line-through;margin-right:2px}
+.stsec.quiet h5{opacity:.4}
+.synlane{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px;min-height:34px;align-items:center}
+.rs{font:500 12px var(--mono);padding:5px 10px;border-radius:8px;border:1.5px dashed var(--c);color:var(--c);background:color-mix(in srgb,var(--c) 10%,transparent);animation:slide .45s ease-out}
+.rs.none{border:none;background:none;color:#59636f;padding-left:0;animation:none}
+.qlist{border-top:1px solid var(--bd);padding:8px 12px 10px}
+.qlist h6{margin:0 0 6px;font:600 12px var(--mono);color:var(--yellow)}
+.qrow{display:flex;align-items:stretch;gap:6px;flex-wrap:wrap}
+.qh{font:500 11px var(--mono);color:var(--mu);align-self:center;white-space:nowrap}
+.qn{border:1.5px solid var(--c,var(--yellow));border-radius:8px;padding:5px 8px;font:11.5px/1.45 var(--mono);background:color-mix(in srgb,var(--c,var(--yellow)) 9%,var(--panel2));animation:slide .5s ease-out}
+.qn b{display:block;color:var(--c,var(--yellow));font-weight:600}
+.qn span{display:block;color:var(--mu)}
+.qn em{font-style:normal;color:var(--tx)}
+.qarr{align-self:center;color:var(--mu);font:12px var(--mono)}
+.qe{font:12px var(--mono);color:#59636f}
+.only{display:flex;gap:8px;align-items:center;font-size:13px;color:var(--mu);cursor:pointer;width:max-content}
+.only input{accent-color:var(--yellow);width:16px;height:16px}
+.onlychg .stsec.quiet{display:none}
+.onlychg .fr.still{display:none}
+.low{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px;align-items:start}
+@media (max-width:700px){.low{grid-template-columns:1fr}}
+.hashes{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.hbox{border:1px solid var(--bd);border-radius:10px;padding:8px 10px;background:var(--panel2);min-height:70px}
+.hbox h4{margin:0 0 5px;font:600 13px var(--mono)}
+.hbox small{display:block;font:400 11px var(--mono);color:var(--mu);margin-bottom:6px}
+.hbox.wide{grid-column:1/-1}
+.ent{font:500 11.5px var(--mono);padding:2px 6px;border-radius:5px;margin-top:3px;border:1px solid var(--bd);transition:opacity .4s}
+.ent.dim{opacity:.45}
+.ent.empty{border:none;color:#59636f;padding-left:0}
+.vars{padding:10px 14px}
+.vrow{display:flex;gap:10px;align-items:baseline;padding:4px 6px;border-radius:6px;font:13px var(--mono)}
+.vrow .vn{width:74px;color:var(--mu);flex:none}
+.vrow .vv{color:var(--tx);overflow-wrap:anywhere}
+.dot{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:6px;vertical-align:baseline}
+</style>
+    <div class="right" id="right">
+      <svg id="links" aria-hidden="true"></svg>
+      <div class="card sec">
+        <span class="cap"><span lang="pt">Tabela de fds do processo</span><span lang="en">Process fd table</span></span>
+        <div class="fds" id="fds"></div>
+      </div>
+      <div class="card qcard">
+        <span class="cap"><span lang="pt">Handshake em andamento: fila de SYN (request_sock)</span><span lang="en">Handshake in progress: SYN queue (request_sock)</span></span>
+        <div class="synlane" id="syn" data-k="syn"></div>
+        <span class="cap" style="margin-top:12px"><span lang="pt">icsk_accept_queue do porteiro: conexões prontas esperando um accept</span><span lang="en">the listener's icsk_accept_queue: ready connections waiting for an accept</span></span>
+        <div class="belt" id="belt" data-k="queue">
+          <div class="hd"><span lang="pt">accept() tira daqui ◂</span><span lang="en">accept() takes from here ◂</span></div>
+          <div class="tl"><span lang="pt">novas chegam ▸</span><span lang="en">new ones arrive ▸</span></div>
+        </div>
+      </div>
+      <div class="tiles" id="tiles"></div>
+      <label class="only"><input type="checkbox" id="onlyChg"> <span lang="pt">Mostrar só os campos que esta linha mudou</span><span lang="en">Show only the fields this line changed</span></label>
+      <div class="pair">
+        <div class="card stc ghost" id="lst" data-k="lst">
+          <div class="sth"><b id="lstTitle">tcp_sock do s · porteiro</b><span id="lstFd">não existe</span></div>
+          <div class="stn"><span lang="pt">Nunca conversa: só escuta e serve de molde para os clones.</span><span lang="en">Never talks: it only listens and serves as the template for the clones.</span></div>
+          <div class="chgline" id="lstChg"></div>
+          <div class="qlist" id="lstQ"></div>
+          <div class="stbody" id="lstBody"></div>
+        </div>
+        <div class="card stc kidc ghost" id="kd" data-k="kd">
+          <div class="sth"><b id="kdTitle">tcp_sock da conexão</b><span id="kdFd">—</span></div>
+          <div class="stn" id="kdNote">Nenhuma conexão ainda.</div>
+          <div class="chgline" id="kdChg"></div>
+          <div class="qlist" id="kdQ"></div>
+          <div class="stbody" id="kdBody"></div>
+        </div>
+      </div>
+      <div class="low">
+        <div class="hashes">
+          <div class="hbox" data-k="bhash"><h4>bhash</h4><small><span lang="pt">portas em uso</span><span lang="en">ports in use</span></small><div id="h-b"></div></div>
+          <div class="hbox" data-k="lhash"><h4>lhash2</h4><small><span lang="pt">quem escuta</span><span lang="en">who is listening</span></small><div id="h-l"></div></div>
+          <div class="hbox wide" data-k="ehash"><h4>ehash</h4><small><span lang="pt">conexões (por porta do cliente)</span><span lang="en">connections (by client port)</span></small><div id="h-e"></div></div>
+        </div>
+        <div class="card vars">
+          <span class="cap"><span lang="pt">Variáveis do Python</span><span lang="en">Python variables</span></span>
+          <div class="vrow" data-k="var.x"><span class="vn">x</span><span class="vv" id="v-x">—</span></div>
+          <div class="vrow" data-k="var.s"><span class="vn">s</span><span class="vv" id="v-s">—</span></div>
+          <div class="vrow" data-k="var.c"><span class="vn">c</span><span class="vv" id="v-c">—</span></div>
+          <div class="vrow" data-k="var.e"><span class="vn"><span lang="pt">endereco</span><span lang="en">address</span></span><span class="vv" id="v-e">—</span></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+/*MODEL_START*/
+const IDS=['A','B','C','D'];
+const PORT={A:51001,B:51002,C:51003,D:51004};
+const CODE=[
+ {t:"import socket",ind:0},
+ {t:"s = socket.socket(socket.AF_INET, socket.SOCK_STREAM)",ind:0},
+ {t:"s.bind(('127.0.0.1', 8080))",ind:0},
+ {t:"s.listen()",ind:0},
+ {t:"for x in range(0,4):",ind:0},
+ {t:t("c, endereco = s.accept()","c, address = s.accept()"),ind:1},
+ {t:"c.recv(4096)",ind:1},
+ {t:t("c.sendall(('oi').encode('utf-8'))","c.sendall(('hi').encode('utf-8'))"),ind:1}
+];
+const clone=o=>JSON.parse(JSON.stringify(o));
+function init(){return{cur:-1,next:0,proc:'run',lst:null,bhash:false,lhash:false,
+  fds:{0:'stdin',1:'stdout',2:'stderr'},queue:[],syn:[],kids:{},vars:{s:null,c:null,x:null,e:null},log:[],hot:[]};}
+const lowFd=s=>{let i=0;while(s.fds[i]!==undefined)i++;return i;};
+function newKid(){return{state:'TCP_ESTABLISHED',fd:null,closedFd:null,rcv:null,got:0,sent:0};}
+function enqueue(s,id){s.syn=s.syn.filter(x=>x!==id);s.kids[id]=newKid();s.queue.push(id);s.lst.backlog=s.queue.length;}
+function popQueue(s){const id=s.queue.shift();s.lst.backlog=s.queue.length;const fd=lowFd(s);s.fds[fd]=id;s.kids[id].fd=fd;return{id,fd};}
+function rebind(s,id){const old=s.vars.c;s.vars.c=id;s.vars.e=PORT[id];
+  if(old){const k=s.kids[old];delete s.fds[k.fd];k.closedFd=k.fd;k.fd=null;k.state='TCP_FIN_WAIT1';}return old;}
+
+/* campos das structs (os mesmos nomes do quadro) */
+const SECS=[
+ {n:'struct sock',r:['sk_state','sk_socket','sk_prot','sk_ack_backlog','sk_receive_queue','sk_write_queue','sk_rcvbuf / sk_sndbuf','sk_bind_node','sk_wq']},
+ {n:'struct inet_sock',r:['inet_saddr','inet_sport','inet_daddr','inet_dport','uc_ttl / tos']},
+ {n:'struct inet_connection_sock',r:['icsk_bind_hash','icsk_bind2_hash (6.1+)','icsk_af_ops','icsk_ca_ops','icsk_retransmit_timer','icsk_delack_timer','icsk_rto','icsk_accept_queue']},
+ {n:'struct tcp_sock',r:['snd_una / snd_nxt','rcv_nxt','copied_seq','snd_wnd / rcv_wnd','snd_cwnd','mss_cache','srtt_us','out_of_order_queue']}
+];
+const DASH=['—','mu'];
+function rowsFor(s,who){
+  if(who==='lst'){
+    const L=s.lst;if(!L)return SECS.map(x=>x.r.map(()=>DASH));
+    const dead=!!L.dead,bound=L.addr!=='0.0.0.0:0'&&!dead,lis=L.state==='TCP_LISTEN',q=s.queue;
+    const sleepAcc=s.proc==='sleep'&&s.cur===5;
+    return [
+     [[L.state,lis?'ok':dead?'warn':''],[dead?t('NULL (fd 3 fechado)', 'NULL (fd 3 closed)'):'→ struct socket (fd 3)',''],['→ tcp_prot',''],
+      [(lis||dead)?`${L.backlog} / ${L.max}`:'0 / 0',''],[t('vazia','empty'),''],[t('vazia','empty'),''],['131072 / 16384',''],
+      [bound?t('→ owners do bucket 8080', '→ owners of bucket 8080'):'NULL',bound?'':'mu'],[sleepAcc?t('dormindo: Python (accept)', 'sleeping: Python (accept)'):t('vazia','empty'),sleepAcc?'warn':'']],
+     [[L.addr.split(':')[0],''],[bound||(L.addr!=='0.0.0.0:0')?'8080':'0',''],['0.0.0.0',''],['0',''],['-1 / 0','']],
+     [[bound?t('→ bucket da 8080', '→ bucket for 8080'):'NULL',bound?'':'mu'],[bound?'→ bucket 127.0.0.1:8080':'NULL',bound?'':'mu'],['→ ipv4_specific',''],['→ cubic',''],[t('parado','stopped'),''],[t('parado','stopped'),''],['1 s',''],
+      [!lis?(dead?'—':t('inativa', 'inactive')):q.length?`[${q.join(', ')}] · ${q.length}`:t('vazia','empty'),q.length?'warn':(!lis?'mu':'')]],
+     [['0 / 0',''],['0',''],['0',''],['0 / 0',''],['10',''],['536',''],['0',''],[t('vazia','empty'),'']]
+    ];
+  }
+  const K=s.kids[who];if(!K)return SECS.map(x=>x.r.map(()=>DASH));
+  const open=K.fd!==null,inq=K.fd===null&&K.closedFd===null;
+  const sleepRecv=s.proc==='sleep'&&s.cur===6&&s.vars.c===who;
+  const rcvB=K.rcv?5:K.got;
+  return [
+   [[K.state,K.state==='TCP_ESTABLISHED'?'ok':'warn'],
+    [open?t(`→ struct socket nova (fd ${K.fd})`,`→ new struct socket (fd ${K.fd})`):inq?t('NULL (ainda sem socket)', 'NULL (no socket yet)'):t('NULL (fd fechado)', 'NULL (fd closed)'),open?'':'mu'],['→ tcp_prot',''],['—','mu'],
+    [K.rcv?`1 sk_buff: "${K.rcv}" (5 B)`:t('vazia','empty'),K.rcv?'warn':''],[t('vazia','empty'),''],['131072 / 16384',''],[t('→ owners do bucket 8080', '→ owners of bucket 8080'),''],
+    [sleepRecv?t('dormindo: Python (recv)', 'sleeping: Python (recv)'):t('vazia','empty'),sleepRecv?'warn':'']],
+   [['127.0.0.1',''],['8080',''],['127.0.0.1',''],[String(PORT[who]),''],['-1 / 0','']],
+   [[t('→ bucket da 8080 (herdado)', '→ bucket for 8080 (inherited)'),''],['→ bucket 127.0.0.1:8080',''],['→ ipv4_specific',''],['→ cubic',''],[t('parado','stopped'),''],[t('parado','stopped'),''],['1 s',''],[t('— (só o porteiro usa)', '— (only the listener uses it)'),'mu']],
+   [[`${1+K.sent} / ${1+K.sent}`,''],[String(1+rcvB),''],[String(1+K.got),''],['65535 / 65535',''],['10',''],['65483',''],['≈ 100 µs',''],[t('vazia','empty'),'']]
+  ];
+}
+
+const STEPS=[];
+const S=o=>STEPS.push(o);
+const forStep=(x)=>S({line:4,next:5,
+  why: x===0
+   ? t("O for entrega o primeiro valor do range e roda o corpo. A fila de conexões mora na struct de s, então o mesmo s pode aceitar várias vezes. O laço aproveita isso.",
+       "The for hands out the first value of the range and runs the body. The connection queue lives in s's struct, so the same s can accept many times. The loop takes advantage of that.")
+   : t("De volta ao for: x recebe o próximo valor. Nenhuma struct muda aqui. Quem mexe na fila é o accept.",
+       "Back to the for: x gets the next value. No struct changes here. The one that touches the queue is accept."),
+  ev:[s=>{s.vars.x=x;s.hot=['var.x'];return t(`x = ${x}. Nada muda no kernel.`,`x = ${x}. Nothing changes in the kernel.`);}]});
+const acceptNow=(id,why,msgFd)=>S({line:5,next:6,why,ev:[
+  s=>{s.hot=['queue'];return t(`accept() olha a icsk_accept_queue de s: [${s.queue.join(', ')}]. Não precisa dormir.`,
+                                `accept() looks at s's icsk_accept_queue: [${s.queue.join(', ')}]. No need to sleep.`);},
+  s=>{const {fd}=popQueue(s);s.hot=['queue','kid.'+id];
+      return t(`Tira ${id} da cabeça da fila e as outras andam uma posição. Cria struct socket + struct file para ${id} e pega o menor fd livre: ${msgFd(fd)}. O sk_socket de ${id} deixa de ser NULL.`,
+               `Takes ${id} from the head of the queue and the others move up one position. Creates struct socket + struct file for ${id} and takes the lowest free fd: ${msgFd(fd)}. ${id}'s sk_socket is no longer NULL.`);},
+  s=>{const old=rebind(s,id);const k=s.kids[old];s.hot=['var.c','var.e','kid.'+old];
+      return t(`c passa a apontar para ${id}. O objeto antigo (${old}, fd ${k.closedFd}) perdeu a última referência: o Python fecha o fd ${k.closedFd} e o kernel manda FIN para ${old}. A tcp_sock de ${old} continua na memória até o fechamento terminar.`,
+               `c now points to ${id}. The old object (${old}, fd ${k.closedFd}) lost its last reference: Python closes fd ${k.closedFd} and the kernel sends FIN to ${old}. ${old}'s tcp_sock stays in memory until the close finishes.`);}
+]});
+const recvNow=(id)=>S({line:6,next:7,
+  why:t(`Os bytes de ${id} chegaram quando ${id} ainda estava na fila. recv só copia da sk_receive_queue, então não dorme. O retorno não é guardado em variável, mas os bytes já saíram da fila.`,
+        `${id}'s bytes arrived while ${id} was still in the queue. recv only copies from the sk_receive_queue, so it doesn't sleep. The return value isn't stored in a variable, but the bytes have already left the queue.`),
+  ev:[s=>{s.hot=['kid.'+id];return t(`sk_receive_queue de ${id} já tem "ola ${id}" (5 bytes).`,`${id}'s sk_receive_queue already holds "hey ${id}" (5 bytes).`);},
+      s=>{const k=s.kids[id];k.rcv=null;k.got=5;s.hot=['kid.'+id];return t(`recv copia os 5 bytes para o Python e libera o sk_buff. copied_seq alcança rcv_nxt. Sem dormir.`,`recv copies the 5 bytes to Python and frees the sk_buff. copied_seq catches up with rcv_nxt. No sleeping.`);}]});
+const sendNow=(id,nextLine,why)=>S({line:7,next:nextLine,why,
+  ev:[s=>{s.kids[id].sent=2;s.hot=['kid.'+id];return t(`sendall copia "oi" para a fila de envio de ${id}. O TCP monta o pacote, manda pela rede e snd_nxt de ${id} avança 2.`,`sendall copies "hi" into ${id}'s send queue. TCP builds the packet, sends it over the network and ${id}'s snd_nxt moves forward by 2.`);}]});
+
+/* 1-4: criar o porteiro / create the listener */
+S({line:0,next:1,why:t("Só carrega o módulo no Python (user space). O kernel ainda não sabe que existe um servidor: nenhuma struct foi criada.","It only loads the module in Python (user space). The kernel doesn't know there is a server yet: no struct has been created."),
+  ev:[s=>t("Nada mudou no kernel.","Nothing changed in the kernel.")]});
+S({line:1,next:2,why:t("A syscall socket() cria o esqueleto de uma conexão TCP, ainda sem endereço e sem estado. O Python guarda só o número do fd. A struct de verdade fica no kernel.","The socket() syscall creates the skeleton of a TCP connection, still with no address and no state. Python keeps only the fd number. The real struct lives in the kernel."),
+  ev:[s=>{s.lst={state:'TCP_CLOSE',addr:'0.0.0.0:0',backlog:0,max:0};s.hot=['lst'];return t("O kernel aloca a tcp_sock (sock + inet_sock + inet_connection_sock + tcp_sock, um bloco só). Tudo zerado ou com valores padrão.","The kernel allocates the tcp_sock (sock + inet_sock + inet_connection_sock + tcp_sock, a single block). Everything zeroed or set to defaults.");},
+      s=>t("Cria a struct socket e a struct file em volta dela.","Creates the struct socket and the struct file around it."),
+      s=>{s.fds[3]='s';s.vars.s=3;s.hot=['fd3','var.s'];return t("Pega o menor fd livre da tabela do processo: 3. É esse número que o Python guarda em s.","Takes the lowest free fd in the process table: 3. That number is what Python stores in s.");}]});
+S({line:2,next:3,why:t("Sem isso o kernel não sabe a qual porta este socket pertence. O bind grava na struct o IP e a porta que o processo quer.","Without this the kernel doesn't know which port this socket belongs to. bind writes the IP and port the process wants into the struct."),
+  ev:[s=>{s.lst.addr='127.0.0.1:8080';s.hot=['lst'];return t("inet_sock: inet_saddr e inet_sport viram 127.0.0.1 e 8080.","inet_sock: inet_saddr and inet_sport become 127.0.0.1 and 8080.");},
+      s=>{s.bhash=true;s.hot=['bhash','lst'];return t("A porta entra na bhash: nenhum outro socket consegue pegar a 8080. icsk_bind_hash, icsk_bind2_hash e sk_bind_node passam a apontar para o bucket.","The port goes into the bhash: no other socket can take 8080. icsk_bind_hash, icsk_bind2_hash and sk_bind_node now point to the bucket.");}]});
+S({line:3,next:4,why:t("Até aqui o socket não aceitava ninguém. Agora ele vira porteiro: o kernel passa a completar handshakes sozinho e guarda as conexões prontas numa fila dentro da struct.","Until now the socket accepted no one. Now it becomes the listener: the kernel starts completing handshakes on its own and keeps the ready connections in a queue inside the struct."),
+  ev:[s=>{s.lst.state='TCP_LISTEN';s.lst.max=128;s.hot=['lst'];return t("sk_state vira TCP_LISTEN e o limite da fila (sk_max_ack_backlog) fica em 128, o padrão do Python.","sk_state becomes TCP_LISTEN and the queue limit (sk_max_ack_backlog) is set to 128, Python's default.");},
+      s=>{s.lhash=true;s.hot=['lhash','queue'];return t("A tcp_sock entra na lhash2: um SYN para 127.0.0.1:8080 agora acha um dono. A icsk_accept_queue fica ativa e vazia.","The tcp_sock goes into lhash2: a SYN for 127.0.0.1:8080 now finds an owner. The icsk_accept_queue becomes active and empty.");}]});
+
+/* volta 0: x=0, A */
+forStep(0);
+S({line:5,next:null,why:t("accept() só consome o que está na fila de s. Ninguém conectou ainda, então a fila está vazia e o processo dorme: sai da CPU até o kernel acordá-lo.","accept() only consumes what is in s's queue. Nobody has connected yet, so the queue is empty and the process sleeps: it leaves the CPU until the kernel wakes it up."),
+  ev:[s=>{s.hot=['queue'];return t("accept() olha a icsk_accept_queue de s: vazia.","accept() looks at s's icsk_accept_queue: empty.");},
+      s=>{s.proc='sleep';s.hot=['proc','lst'];return t("O processo é marcado como dormindo em sk_wq. O Python não executa mais nenhuma linha.","The process is marked as sleeping on sk_wq. Python doesn't run any more lines.");}]});
+S({net:true,line:5,next:6,btn:t("A rede entrega o cliente A (acorda o accept)","The network delivers client A (wakes up accept)"),title:t("Rede: A conecta","Network: A connects"),
+  why:t("Quem acorda o accept é a rede, não o Python. O handshake inteiro acontece dentro do kernel, sem ninguém ter chamado accept para essa conexão.","What wakes accept up is the network, not Python. The whole handshake happens inside the kernel, without anyone having called accept for this connection."),
+  ev:[s=>{s.syn.push('A');s.hot=['lhash','syn'];return t("O cliente A (127.0.0.1:51001) chama connect(). Chega um SYN na porta 8080, a lhash2 acha o porteiro, nasce um request_sock (mini socket, ainda não é tcp_sock) e o kernel responde SYN-ACK.","Client A (127.0.0.1:51001) calls connect(). A SYN arrives on port 8080, lhash2 finds the listener, a request_sock is born (a mini socket, not a tcp_sock yet) and the kernel replies with SYN-ACK.");},
+      s=>{enqueue(s,'A');s.hot=['kid.A','queue','ehash','syn'];return t("O ACK de A chega e o handshake termina. O kernel clona a tcp_sock do porteiro: nasce a tcp_sock de A, ESTABLISHED, e ela entra no fim da icsk_accept_queue. Ainda sem struct socket (sk_socket = NULL).","A's ACK arrives and the handshake completes. The kernel clones the listener's tcp_sock: A's tcp_sock is born, ESTABLISHED, and goes to the end of the icsk_accept_queue. Still no struct socket (sk_socket = NULL).");},
+      s=>{s.proc='run';s.hot=['proc','lst'];return t("A fila deixou de estar vazia: o kernel acorda o processo.","The queue is no longer empty: the kernel wakes the process up.");},
+      s=>{const {fd}=popQueue(s);s.hot=['queue','kid.A'];return t(`accept() tira A da cabeça da fila, cria struct socket + struct file e pega o menor fd livre: ${fd}.`,`accept() takes A from the head of the queue, creates struct socket + struct file and takes the lowest free fd: ${fd}.`);},
+      s=>{s.vars.c='A';s.vars.e=PORT.A;s.hot=['var.c','var.e'];return t("O Python cria o objeto c (c.fileno() == 4) e endereco = ('127.0.0.1', 51001).","Python creates the object c (c.fileno() == 4) and address = ('127.0.0.1', 51001).");}]});
+S({line:6,next:null,why:t("recv() olha a sk_receive_queue da conexão A. Vazia: o processo dorme de novo, agora esperando bytes de A.","recv() looks at connection A's sk_receive_queue. Empty: the process sleeps again, now waiting for bytes from A."),
+  ev:[s=>{s.hot=['kid.A'];return t("sk_receive_queue de A: vazia.","A's sk_receive_queue: empty.");},
+      s=>{s.proc='sleep';s.hot=['proc','kid.A'];return t("Sem bytes para copiar, o processo dorme em sk_wq de A.","With no bytes to copy, the process sleeps on A's sk_wq.");}]});
+S({net:true,line:6,next:7,btn:t("A rede entrega os bytes de A (acorda o recv)","The network delivers A's bytes (wakes up recv)"),title:t("Rede: B e C chegam, A manda dados","Network: B and C arrive, A sends data"),
+  why:t("Enquanto o Python dormia, a fila de s ganhou dois elementos. B e C não têm fd nem struct socket: são tcp_socks ESTABLISHED esperando um accept. Os bytes deles já ficam guardados.","While Python was sleeping, s's queue gained two elements. B and C have no fd and no struct socket: they are ESTABLISHED tcp_socks waiting for an accept. Their bytes are already stored."),
+  ev:[s=>{s.syn.push('B');s.hot=['syn','lhash'];return t("O cliente B (51002) manda SYN. Nasce o request_sock de B e o kernel responde SYN-ACK.","Client B (51002) sends SYN. B's request_sock is born and the kernel replies with SYN-ACK.");},
+      s=>{enqueue(s,'B');s.hot=['kid.B','queue','ehash','syn'];return t("O ACK de B chega: nasce a tcp_sock de B e ela entra na icsk_accept_queue. Ninguém chamou accept para ela, e o Python continua dormindo.","B's ACK arrives: B's tcp_sock is born and goes into the icsk_accept_queue. Nobody called accept for it, and Python keeps sleeping.");},
+      s=>{s.syn.push('C');s.hot=['syn','lhash'];return t("O cliente C (51003) manda SYN: request_sock de C, SYN-ACK de volta.","Client C (51003) sends SYN: C's request_sock, SYN-ACK back.");},
+      s=>{enqueue(s,'C');s.hot=['kid.C','queue','ehash','syn'];return t("O ACK de C chega: a tcp_sock de C entra atrás de B. A fila agora é B, C.","C's ACK arrives: C's tcp_sock goes in behind B. The queue is now B, C.");},
+      s=>{s.kids.B.rcv=t('ola B','hey B');s.kids.C.rcv=t('ola C','hey C');s.hot=['kid.B','kid.C'];return t("B e C mandam \"ola B\" e \"ola C\". Cada pacote vira um sk_buff na sk_receive_queue da conexão, mesmo sem fd e sem recv. Os bytes ficam esperando junto com o cliente na fila.","B and C send \"hey B\" and \"hey C\". Each packet becomes an sk_buff in the connection's sk_receive_queue, even with no fd and no recv. The bytes wait in the queue along with the client.");},
+      s=>{s.kids.A.rcv=t('ola A','hey A');s.proc='run';s.hot=['kid.A','proc'];return t("A manda \"ola A\": 5 bytes na sk_receive_queue de A. O kernel acorda o processo.","A sends \"hey A\": 5 bytes in A's sk_receive_queue. The kernel wakes the process up.");},
+      s=>{const k=s.kids.A;k.rcv=null;k.got=5;s.hot=['kid.A'];return t("recv copia os 5 bytes para o Python e libera o sk_buff.","recv copies the 5 bytes to Python and frees the sk_buff.");}]});
+sendNow('A',4,t("sendall copia \"oi\" para a fila de envio de A e o TCP o transmite. É a última linha do corpo do laço: o Python volta ao for.","sendall copies \"hi\" into A's send queue and TCP transmits it. It's the last line of the loop body: Python goes back to the for."));
+
+/* volta 1: B */
+forStep(1);
+acceptNow('B',t("Agora a fila não está vazia: accept devolve a cabeça da fila sem dormir. As outras andam uma posição e o fd novo é o menor livre.","Now the queue isn't empty: accept returns the head of the queue without sleeping. The others move up one position and the new fd is the lowest free one."),fd=>t(`o 4 ainda é de A, então B ganha o ${fd}`,`4 still belongs to A, so B gets ${fd}`));
+recvNow('B');
+sendNow('B',4,t("Mesma coisa: \"oi\" vai para B. Fim do corpo, volta ao for.","Same thing: \"hi\" goes to B. End of the body, back to the for."));
+
+/* volta 2: C */
+forStep(2);
+acceptNow('C',t("Mais uma vez a fila tem alguém: pega C. O fd 4 foi liberado quando A fechou, então C recebe o 4 de volta. É por isso que c.fileno() alterna 4, 5, 4, 5.","Once again the queue has someone: it takes C. fd 4 was freed when A closed, so C gets 4 back. That's why c.fileno() alternates 4, 5, 4, 5."),fd=>t(`o 4 foi liberado quando A fechou, então C ganha o ${fd}`,`4 was freed when A closed, so C gets ${fd}`));
+recvNow('C');
+sendNow('C',4,t("\"oi\" vai para C. Fim do corpo, volta ao for.","\"hi\" goes to C. End of the body, back to the for."));
+
+/* volta 3: D */
+forStep(3);
+S({line:5,next:null,why:t("A fila esvaziou. Sem conexões prontas, o accept volta a dormir.","The queue is empty. With no ready connections, accept goes back to sleep."),
+  ev:[s=>{s.hot=['queue'];return t("accept() olha a icsk_accept_queue de s: vazia. C ainda é o c atual (fd 4).","accept() looks at s's icsk_accept_queue: empty. C is still the current c (fd 4).");},
+      s=>{s.proc='sleep';s.hot=['proc','lst'];return t("O processo dorme em sk_wq de novo.","The process sleeps on sk_wq again.");}]});
+S({net:true,line:5,next:6,btn:t("A rede entrega o cliente D (acorda o accept)","The network delivers client D (wakes up accept)"),title:t("Rede: D conecta","Network: D connects"),
+  why:t("O ciclo se repete: a rede completa o handshake, a fila ganha D, o processo acorda e o accept tira D. Aqui o 4 ainda é de C, então D ganha o 5.","The cycle repeats: the network completes the handshake, the queue gains D, the process wakes up and accept takes D. Here 4 still belongs to C, so D gets 5."),
+  ev:[s=>{s.syn.push('D');s.hot=['syn','lhash'];return t("O cliente D (51004) manda SYN: request_sock de D e SYN-ACK de volta.","Client D (51004) sends SYN: D's request_sock and SYN-ACK back.");},
+      s=>{enqueue(s,'D');s.hot=['kid.D','queue','ehash','syn'];return t("O ACK de D chega. Nasce a tcp_sock de D e ela entra na icsk_accept_queue.","D's ACK arrives. D's tcp_sock is born and goes into the icsk_accept_queue.");},
+      s=>{s.proc='run';s.hot=['proc','lst'];return t("Fila não vazia: o kernel acorda o processo.","Queue not empty: the kernel wakes the process up.");},
+      s=>{const {fd}=popQueue(s);s.hot=['queue','kid.D'];return t(`accept() tira D da fila e pega o menor fd livre: ${fd} (o 4 é de C).`,`accept() takes D from the queue and takes the lowest free fd: ${fd} (4 belongs to C).`);},
+      s=>{const old=rebind(s,'D');const k=s.kids[old];s.hot=['var.c','var.e','kid.'+old];return t(`c passa a apontar para D. O objeto antigo (${old}, fd ${k.closedFd}) perdeu a referência: o fd ${k.closedFd} fecha e o kernel manda FIN para ${old}.`,`c now points to D. The old object (${old}, fd ${k.closedFd}) lost its reference: fd ${k.closedFd} closes and the kernel sends FIN to ${old}.`);}]});
+S({line:6,next:null,why:t("Igual ao primeiro cliente: D ainda não mandou nada, então o recv dorme.","Same as the first client: D hasn't sent anything yet, so recv sleeps."),
+  ev:[s=>{s.hot=['kid.D'];return t("sk_receive_queue de D: vazia.","D's sk_receive_queue: empty.");},
+      s=>{s.proc='sleep';s.hot=['proc','kid.D'];return t("O processo dorme esperando bytes de D.","The process sleeps waiting for bytes from D.");}]});
+S({net:true,line:6,next:7,btn:t("A rede entrega os bytes de D (acorda o recv)","The network delivers D's bytes (wakes up recv)"),title:t("Rede: D manda dados","Network: D sends data"),
+  why:t("Chegam os bytes de D, o kernel acorda o processo e o recv termina.","D's bytes arrive, the kernel wakes the process up and recv finishes."),
+  ev:[s=>{s.kids.D.rcv=t('ola D','hey D');s.proc='run';s.hot=['kid.D','proc'];return t("D manda \"ola D\": 5 bytes na sk_receive_queue de D. O kernel acorda o processo.","D sends \"hey D\": 5 bytes in D's sk_receive_queue. The kernel wakes the process up.");},
+      s=>{const k=s.kids.D;k.rcv=null;k.got=5;s.hot=['kid.D'];return t("recv copia os 5 bytes para o Python.","recv copies the 5 bytes to Python.");}]});
+sendNow('D',4,t("\"oi\" vai para D. Fim do corpo, volta ao for.","\"hi\" goes to D. End of the body, back to the for."));
+
+/* fim / end */
+S({line:4,next:null,why:t("O for pede o próximo valor e o range acabou (o Python trata isso internamente). O laço termina e não sobra nenhuma linha.","The for asks for the next value and the range is exhausted (Python handles that internally). The loop ends and no lines are left."),
+  ev:[s=>t("range(0,4) esgotado. Nenhuma struct muda.","range(0,4) exhausted. No struct changes.")]});
+S({end:true,line:null,next:null,btn:t("O script termina (o Python encerra)","The script ends (Python exits)"),title:t("Fim do script","End of the script"),
+  why:t("Sem mais linhas, o interpretador sai e o kernel fecha o que o processo deixou aberto. Fechar s não derruba conexões já prontas, mas aqui o processo inteiro está saindo.","With no more lines, the interpreter exits and the kernel closes whatever the process left open. Closing s doesn't drop connections that are already ready, but here the whole process is exiting."),
+  ev:[s=>{const k=s.kids.D;const fd=k.fd;delete s.fds[fd];k.closedFd=fd;k.fd=null;k.state='TCP_FIN_WAIT1';s.hot=['fd'+fd,'kid.D'];return t(`fd ${fd} (D) fecha: o kernel manda FIN para D.`,`fd ${fd} (D) closes: the kernel sends FIN to D.`);},
+      s=>{delete s.fds[3];s.lst.state='TCP_CLOSE';s.lhash=false;s.bhash=false;s.lst.dead=true;s.hot=['fd3','lst','lhash','bhash'];return t("fd 3 (s) fecha: a tcp_sock sai da lhash2 e a porta 8080 é liberada na bhash. A fila estava vazia, então ninguém foi derrubado por isso.","fd 3 (s) closes: the tcp_sock leaves lhash2 and port 8080 is released in the bhash. The queue was empty, so nobody was dropped because of it.");},
+      s=>{s.proc='done';s.hot=['proc'];return t("Processo encerrado.","Process finished.");}]});
+
+function buildSnaps(){
+  const out=[[init()]];let prev=out[0][0];
+  STEPS.forEach(st=>{
+    let s=clone(prev);s.cur=st.line;s.next=st.next;s.log=[];s.hot=[];
+    const snaps=[clone(s)];
+    st.ev.forEach(fn=>{s=clone(s);s.hot=[];const t=fn(s);s.log.push(t);snaps.push(s);});
+    out.push(snaps);prev=snaps[snaps.length-1];
+  });
+  return out;
+}
+const SNAPS=buildSnaps();
+/*MODEL_END*/
+
+/* ---------- visão ---------- */
+const $=id=>document.getElementById(id);
+const DELAY=800;
+const COLOR={A:'var(--A)',B:'var(--B)',C:'var(--C)',D:'var(--D)'};
+function hl(t){return t.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/\b(import|for|in)\b/g,'<i class="kw">$1</i>').replace(/('[^']*')/g,'<i class="st">$1</i>');}
+
+/* código */
+const lines=CODE.map((l,i)=>{
+  const d=document.createElement('div');d.className='ln'+(l.ind?' ind':'');
+  d.innerHTML=`<span class="mk"></span><span class="no">${i+1}</span><span class="txt">${hl(l.t)}</span>`+(i===7?`<span class="ret">${t('↩ volta ao for','↩ back to for')}</span>`:`<span class="zz">${t('dormindo zZz','sleeping zZz')}</span>`);
+  $('code').appendChild(d);return d;
+});
+
+/* fds */
+const fdEls=[0,1,2,3,4,5].map(n=>{
+  const d=document.createElement('div');d.className='fd';d.dataset.k='fd'+n;
+  d.innerHTML=`<div class="n">fd ${n}</div><div class="o"></div>`;$('fds').appendChild(d);return d;});
+
+/* fila */
+const chips={};
+IDS.forEach(id=>{const c=document.createElement('div');c.className='chip';c.style.setProperty('--c',COLOR[id]);c.textContent=id;$('belt').appendChild(c);chips[id]=c;});
+
+/* abas das conexões */
+const tileEls={};
+IDS.forEach(id=>{
+  const d=document.createElement('button');d.type='button';d.className='tile ghost';d.style.setProperty('--c',COLOR[id]);d.dataset.k='kid.'+id;
+  d.innerHTML=`<b></b><span></span>`;
+  d.onclick=()=>{if(curSnap&&curSnap.kids[id]){sel=id;render(curSnap,K,true);}};
+  $('tiles').appendChild(d);tileEls[id]=d;
+});
+
+/* structs abertas */
+function buildBody(root){
+  root.innerHTML=SECS.map(sec=>`<div class="stsec"><h5>${sec.n}</h5>${sec.r.map(l=>`<div class="fr"><span class="fk">${l}</span><span class="fv"></span></div>`).join('')}</div>`).join('');
+  return [...root.querySelectorAll('.fv')];
+}
+const lstFv=buildBody($('lstBody')),kdFv=buildBody($('kdBody'));
+const lastVals={};
+const esc=t=>String(t).replace(/&/g,'&amp;').replace(/</g,'&lt;');
+/* base = struct como estava antes da linha; o que difere dela foi preenchido/alterado por esta linha */
+function paint(fvs,rows,base,owner,show){
+  const flat=rows.flat(),bflat=base?base.flat():null,prev=lastVals[owner];
+  let n=0;
+  fvs.forEach((el,i)=>{
+    const [v,cls]=flat[i];
+    const b=bflat?bflat[i][0]:null;
+    const chg=!!bflat&&b!==v;if(chg)n++;
+    const html=chg&&b!=='—'?`<s class="old">${esc(b)}</s> ⇒ ${esc(v)}`:esc(v);
+    if(el.dataset.h!==html){el.dataset.h=html;el.innerHTML=html;if(show&&prev&&prev[i]!==v)flash(el);}
+    el.className='fv'+(cls?' '+cls:'');
+    const row=el.parentElement;
+    row.classList.toggle('chg',chg);
+    row.classList.toggle('still',!!bflat&&!chg);
+  });
+  /* seções sem nenhuma mudança ficam apagadas */
+  fvs[0].closest('.stbody').querySelectorAll('.stsec').forEach(sec=>sec.classList.toggle('quiet',!!bflat&&!sec.querySelector('.fr.chg')));
+  return n;
+}
+function chgText(n,base){return !base?'':n?t(`Esta linha preencheu ou alterou ${n} ${n===1?'campo':'campos'} (em amarelo).`,`This line filled in or changed ${n} ${n===1?'field':'fields'} (in yellow).`):t('Esta linha não mexe nesta struct.',"This line doesn't touch this struct.");}
+
+let lastK=-1,lastLog=0,sel=null,curSnap=null;
+function flash(el){el.classList.remove('flash');void el.offsetWidth;el.classList.add('flash');}
+function setText(el,t){if(el.textContent!==t)el.textContent=t;}
+
+function pickSel(s){
+  /* quando c muda, a conexão nova é a que importa; a antiga só pisca na aba dela */
+  if(s.hot.includes('var.c')&&s.vars.c){sel=s.vars.c;return;}
+  for(const key of s.hot){const m=/^kid\.([A-D])/.exec(key);if(m&&s.kids[m[1]]){sel=m[1];return;}}
+  if(!sel||!s.kids[sel])sel=s.vars.c||IDS.find(id=>s.kids[id])||null;
+}
+
+function render(s,k,manual){
+  curSnap=s;
+  if(!manual)pickSel(s);
+  /* código */
+  lines.forEach((el,i)=>{el.classList.toggle('cur',s.cur===i);el.classList.toggle('next',s.next===i);el.classList.toggle('sleep',s.proc==='sleep'&&s.cur===i);});
+  const p=$('proc');p.className='badge '+(s.proc==='run'?'run':s.proc==='sleep'?'sleep':'done');
+  setText(p,s.proc==='run'?t('executando','running'):s.proc==='sleep'?t('dormindo (zZz)','sleeping (zZz)'):t('terminou','finished'));
+  /* variáveis */
+  setText($('v-x'),s.vars.x===null?'—':String(s.vars.x));
+  setText($('v-s'),s.vars.s===null?'—':`socket · fd ${s.vars.s}`);
+  const c=s.vars.c;const cEl=$('v-c');
+  if(c===null)cEl.textContent='—';else{const k2=s.kids[c];const fd=k2.fd!==null?k2.fd:k2.closedFd;cEl.innerHTML=`<span class="dot" style="background:${COLOR[c]}"></span>socket · c.fileno() = ${fd} (${t('conexão','connection')} ${c})`;}
+  setText($('v-e'),s.vars.e===null?'—':`('127.0.0.1', ${s.vars.e})`);
+  /* fds */
+  fdEls.forEach((el,n)=>{
+    const o=s.fds[n];el.className='fd';const oe=el.querySelector('.o');
+    if(o===undefined){el.classList.add('free');oe.textContent=t('livre', 'free');}
+    else if(n<3){el.classList.add('std');oe.textContent=o;}
+    else if(o==='s'){el.classList.add('s');oe.textContent=t('s (porteiro)', 's (listener)');}
+    else{el.classList.add('own');el.style.setProperty('--c',COLOR[o]);oe.textContent=`c (${t('conexão','connection')} ${o})`;}
+  });
+  /* fila */
+  IDS.forEach(id=>{
+    const ch=chips[id];const i=s.queue.indexOf(id);let x,o;
+    if(i>=0){x=128+i*72;o=1;}
+    else if(s.kids[id]){x=96;o=0;}
+    else{x=Math.max(420,$('belt').clientWidth-20);o=0;}
+    ch.style.transform=`translateX(${x}px)`;ch.style.opacity=o;ch.dataset.in=i>=0?'1':'0';
+  });
+  /* abas */
+  IDS.forEach(id=>{
+    const K2=s.kids[id],el=tileEls[id];el.classList.toggle('ghost',!K2);el.classList.toggle('sel',!!K2&&sel===id);
+    el.querySelector('b').textContent=K2?`${t('conexão','connection')} ${id} · ${PORT[id]}`:`${t('cliente','client')} ${id}`;
+    el.querySelector('span').textContent=!K2?t('ainda não conectou', 'not connected yet'):K2.fd!==null?`fd ${K2.fd} · ${K2.state.replace('TCP_','')}`:K2.closedFd!==null?`${t('fechada','closed')} · ${K2.state.replace('TCP_','')}`:t('na fila · sem fd','in queue · no fd');
+  });
+  /* structs abertas */
+  const L=s.lst;
+  const le=$('lst');le.classList.toggle('ghost',!L);le.classList.toggle('dead',!!(L&&L.dead));
+  setText($('lstTitle'),L&&L.dead?t('tcp_sock do s · liberada',"s's tcp_sock · freed"):t('tcp_sock do s · porteiro',"s's tcp_sock · listener"));
+  setText($('lstFd'),L?(L.dead?t('fd 3 fechado','fd 3 closed'):'fd 3'):t('não existe',"doesn't exist"));
+  const rowsAll={lst:rowsFor(s,'lst')};IDS.forEach(id=>{rowsAll[id]=rowsFor(s,id);});
+  const bs=k>0?SNAPS[k-1][SNAPS[k-1].length-1]:SNAPS[0][0];
+  const nL=paint(lstFv,rowsAll.lst,rowsFor(bs,'lst'),'lst',true);
+  setText($('lstChg'),chgText(nL,true));
+  const kd=$('kd'),KS=sel&&s.kids[sel]?s.kids[sel]:null;
+  kd.classList.toggle('ghost',!KS);
+  if(KS){kd.style.setProperty('--c',COLOR[sel]);
+    setText($('kdTitle'),`tcp_sock · ${t('conexão','connection')} ${sel}`);
+    setText($('kdFd'),KS.fd!==null?`fd ${KS.fd}`:KS.closedFd!==null?`fd ${KS.closedFd} ${t('fechado','closed')}`:t('sem fd','no fd'));
+    setText($('kdNote'),t('Clonada do porteiro no ACK do handshake. Números de sequência relativos ao início da conexão.', 'Cloned from the listener on the handshake ACK. Sequence numbers relative to the start of the connection.'));
+    const nK=paint(kdFv,rowsAll[sel],rowsFor(bs,sel),sel,true);
+    setText($('kdChg'),chgText(nK,true));
+  }else{
+    kd.style.setProperty('--c','var(--blue)');setText($('kdTitle'),t('tcp_sock da conexão',"connection's tcp_sock"));setText($('kdFd'),'—');setText($('kdNote'),t('Nenhuma conexão ainda.', 'No connection yet.'));
+    paint(kdFv,SECS.map(x=>x.r.map(()=>DASH)),null,'none',false);setText($('kdChg'),'');
+  }
+  lastVals.lst=rowsAll.lst.flat().map(x=>x[0]);IDS.forEach(id=>{lastVals[id]=rowsAll[id].flat().map(x=>x[0]);});
+  /* fila de SYN, fila do accept e sk_receive_queue como listas ligadas */
+  const put=(el,html)=>{if(el.dataset.h!==html){el.dataset.h=html;el.innerHTML=html;return true;}return false;};
+  put($('syn'),s.syn.length?s.syn.map(id=>`<span class="rs" style="--c:${COLOR[id]}">${id} · request_sock · SYN_RECV (${t('ainda não é tcp_sock','not a tcp_sock yet')})</span>`).join(''):t('<span class="rs none">vazia</span>', '<span class="rs none">empty</span>'));
+  if(L){
+    const nodes=s.queue.map(id=>{const K2=s.kids[id];return `<div class="qn" style="--c:${COLOR[id]}"><b>${t('tcp_sock de '+id, id+"'s tcp_sock")}</b><span>127.0.0.1:${PORT[id]} · ${K2.state.replace('TCP_','')}</span><span>sk_socket = <em>NULL</em> · ${t('sem fd','no fd')}</span><span>${K2.rcv?'sk_receive_queue: 1 sk_buff':t('sk_receive_queue: vazia','sk_receive_queue: empty')}</span></div>`;});
+    put($('lstQ'),`<h6>icsk_accept_queue: ${t('lista de tcp_sock prontas','list of ready tcp_socks')}</h6>`+(nodes.length?`<div class="qrow"><span class="qh">rskq_accept_head</span><span class="qarr">→</span>${nodes.join('<span class="qarr">→</span>')}<span class="qarr">→</span><span class="qh">NULL</span></div>`:`<div class="qe">rskq_accept_head = NULL (${t('vazia','empty')})</div>`));
+  }else put($('lstQ'),'');
+  if(KS){
+    const pos=s.queue.indexOf(sel);
+    const sk=KS.rcv?`<div class="qn" style="--c:${COLOR[sel]}"><b>sk_buff</b><span>len = 5</span><span>data = <em>"${KS.rcv}"</em></span><span>next / prev → head</span></div>`:'';
+    put($('kdQ'),`<h6>sk_receive_queue: ${t('lista de sk_buff (bytes que o cliente mandou)','list of sk_buff (bytes the client sent)')}</h6>`
+      +(pos>=0?`<div class="qe" style="color:var(--orange);margin-bottom:6px">${t(`Esta conexão está na fila do accept (posição ${pos+1}): ainda sem fd, mas os bytes dela já chegaram.`,`This connection is in the accept queue (position ${pos+1}): no fd yet, but its bytes have already arrived.`)}</div>`:'')
+      +(sk?`<div class="qrow"><span class="qh">head</span><span class="qarr">⇄</span>${sk}<span class="qarr">⇄</span><span class="qh">head</span></div>`:`<div class="qe">head ⇄ head (${t('vazia','empty')})</div>`));
+  }else put($('kdQ'),'');
+  /* hashes */
+  const ent=(t,cls)=>`<div class="ent ${cls||''}">${t}</div>`;
+  $('h-b').innerHTML=s.bhash?ent('8080 → s'):ent(t('vazia','empty'),'empty');
+  $('h-l').innerHTML=s.lhash?ent('127.0.0.1:8080 → s'):ent(t('vazia','empty'),'empty');
+  const es=IDS.filter(id=>s.kids[id]).map(id=>{const K2=s.kids[id];return `<div class="ent ${K2.state==='TCP_ESTABLISHED'?'':'dim'}" style="border-color:${COLOR[id]};color:${COLOR[id]}">${PORT[id]} → ${id}</div>`;}).join('');
+  $('h-e').innerHTML=es||ent(t('vazia','empty'),'empty');
+  /* texto */
+  if(k!==lastK){
+    const st=k>0?STEPS[k-1]:null;
+    if(!st)$('narr').innerHTML=t(`<span class="tag">Contexto</span><h3>Um servidor que atende 4 clientes</h3><p>A struct de s já guarda uma fila de conexões e o accept() consome essa fila. Então basta repetir o accept: normalmente seria um while, aqui um for de 4 voltas. Aperte → para executar a primeira linha.</p>`,`<span class="tag">Context</span><h3>A server that serves 4 clients</h3><p>s's struct already holds a queue of connections, and accept() consumes that queue. So all it takes is repeating accept: normally that would be a while loop, here it's a for with 4 rounds. Press → to run the first line.</p>`);
+    else{const net=st.net||st.end;const ttl=net?(st.title):`${t('Linha','Line')} ${st.line+1}: ${CODE[st.line].t}`;
+      $('narr').innerHTML=`<span class="tag ${net?'net':''}">${net?t('rede / kernel','network / kernel'):t('linha executada','line executed')}</span><h3>${hl(ttl)}</h3><p>${st.why}</p>`;}
+    const nx=STEPS[k];const gb=$('next');
+    if(nx){gb.disabled=false;gb.classList.toggle('net',!!(nx.net||nx.end));$('nextTag').textContent=(nx.net||nx.end)?t('A seguir (não é uma linha do código)','Next (not a line of code)'):t('Executar','Run');$('nextTxt').textContent=nx.btn?nx.btn:`${t('linha','line')} ${nx.line+1}: ${CODE[nx.line].t}`;}
+    else{gb.disabled=true;gb.classList.remove('net');$('nextTag').textContent=t('Fim', 'End');$('nextTxt').textContent=t('Recomece com ↺ para ver de novo', 'Start over with ↺ to watch again');}
+    $('prev').disabled=k===0;
+    setText($('counter'),`${t('passo','step')} ${k} / ${STEPS.length}`);$('barfill').style.width=(k/STEPS.length*100)+'%';
+  }
+  /* log */
+  const ol=$('log');
+  if(k!==lastK||s.log.length<lastLog){ol.innerHTML=s.log.map(t=>`<li>${t}</li>`).join('');}
+  else{for(let i=lastLog;i<s.log.length;i++){const li=document.createElement('li');li.className='new';li.textContent=s.log[i];ol.appendChild(li);}}
+  lastLog=s.log.length;lastK=k;
+  /* destaques */
+  s.hot.forEach(key=>{document.querySelectorAll(`[data-k="${key}"]`).forEach(flash);});
+}
+
+/* navegação */
+let K=0,timers=[];
+function finish(){timers.forEach(clearTimeout);timers=[];const sn=SNAPS[K];render(sn[sn.length-1],K);}
+function go(n,animate){
+  timers.forEach(clearTimeout);timers=[];K=n;const sn=SNAPS[K];
+  if(!animate){render(sn[sn.length-1],K);return;}
+  render(sn[0],K);
+  for(let j=1;j<sn.length;j++)timers.push(setTimeout(()=>render(sn[j],K),j*DELAY));
+}
+$('next').onclick=()=>{if(K<STEPS.length){finish();go(K+1,true);}};
+$('prev').onclick=()=>{if(K>0){finish();go(K-1,false);}};
+$('reset').onclick=()=>{timers.forEach(clearTimeout);lastK=-1;sel=null;delete lastVals.lst;IDS.forEach(id=>delete lastVals[id]);go(0,false);};
+$('onlyChg').onchange=e=>$('right').classList.toggle('onlychg',e.target.checked);
+document.addEventListener('keydown',e=>{
+  if(e.key==='ArrowRight'){e.preventDefault();$('next').click();}
+  else if(e.key==='ArrowLeft'){e.preventDefault();$('prev').click();}
+});
+
+/* setas tracejadas: da fila para a aba de cada conexão */
+const svg=$('links'),NS='http://www.w3.org/2000/svg';
+const paths={};
+IDS.forEach(id=>{const p=document.createElementNS(NS,'path');p.setAttribute('fill','none');p.setAttribute('stroke-width','2');p.setAttribute('stroke-dasharray','5 5');p.setAttribute('stroke-linecap','round');p.style.stroke=COLOR[id];p.style.opacity=0;p.style.transition='opacity .4s';svg.appendChild(p);paths[id]=p;});
+function drawLinks(){
+  const r=$('right').getBoundingClientRect();
+  IDS.forEach(id=>{
+    const ch=chips[id],kd=tileEls[id],p=paths[id];
+    if(ch.dataset.in==='1'&&!kd.classList.contains('ghost')){
+      const a=ch.getBoundingClientRect(),b=kd.getBoundingClientRect();
+      const x1=a.left+a.width/2-r.left,y1=a.bottom-r.top,x2=b.left+b.width/2-r.left,y2=b.top-r.top;
+      const m=(y1+y2)/2;
+      p.setAttribute('d',`M${x1},${y1} C${x1},${m} ${x2},${m} ${x2},${y2-2}`);p.style.opacity=.9;
+    }else p.style.opacity=0;
+  });
+  requestAnimationFrame(drawLinks);
+}
+requestAnimationFrame(drawLinks);
+go(0,false);
+</script>
+</body>
+</html>

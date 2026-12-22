@@ -71,10 +71,10 @@
   <section>
     <h2><span lang="pt">Redes</span><span lang="en">Networking</span></h2>
     <div class="grid">
-      <a class="card net" href="networking/pacote-socket-processo.html">
+      <a class="card net" href="networking/dos-bytes-ao-processo.html">
         <span class="tag">Sockets</span>
-        <h3><span lang="pt">Pacote ↔ Socket ↔ Processo</span><span lang="en">Packet ↔ Socket ↔ Process</span></h3>
-        <p><span lang="pt">Por que "o pacote vai para o processo" é enganoso: sempre existe um socket no meio.</span><span lang="en">Why "the packet goes to the process" is misleading: there is always a socket in between.</span></p>
+        <h3><span lang="pt">Fila do accept na struct</span><span lang="en">The accept queue inside the struct</span></h3>
+        <p><span lang="pt">Execute um servidor TCP em Python linha por linha e veja as structs do kernel, a fila do accept e a tabela de fds mudando.</span><span lang="en">Run a Python TCP server one line at a time and watch the kernel structs, the accept queue and the fd table change.</span></p>
         <span class="go"><span lang="pt">Abrir →</span><span lang="en">Open →</span></span>
       </a>
       <a class="card net" href="networking/netmap.html">
