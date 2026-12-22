@@ -1,0 +1,244 @@
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap');
+
+:root {
+    --bg: #FAFAF8;
+    --panel: #FFFFFF;
+    --border: #E6E4DF;
+    --text: #33322E;
+    --text-dim: #8C8A82;
+    --heap: #7C9885;
+    --heap-soft: #EEF2ED;
+    --stack: #7E8FA6;
+    --stack-soft: #EEF0F4;
+    --danger: #B4644F;
+    --danger-soft: #FBEEEB;
+    --radius: 12px;
+}
+
+* {
+    box-sizing: border-box;
+}
+
+body {
+    margin: 0;
+    min-height: 100vh;
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'Inter', system-ui, sans-serif;
+    display: flex;
+    justify-content: center;
+    padding: 64px 20px;
+}
+
+#box-central {
+    width: 100%;
+    max-width: 760px;
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+}
+
+#box-central::before {
+    content: "Simulador de Memória";
+    font-size: 15px;
+    font-weight: 500;
+    letter-spacing: 0.02em;
+    color: var(--text-dim);
+    padding-bottom: 4px;
+}
+
+/* Painel: tipo da variável */
+#tipo {
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 18px 22px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    flex-wrap: wrap;
+}
+
+#tipo h1 {
+    font-size: 14px;
+    font-weight: 500;
+    margin: 0;
+    color: var(--text);
+}
+
+#opcoes {
+    background: var(--bg);
+    color: var(--text);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 9px 14px;
+    font-family: 'Inter', sans-serif;
+    font-size: 14px;
+    cursor: pointer;
+    min-width: 150px;
+}
+
+#opcoes:focus-visible {
+    outline: 2px solid var(--stack);
+    outline-offset: 2px;
+}
+
+/* Painel: declaração da variável */
+#input-variavel {
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 18px 22px;
+    display: flex;
+    gap: 10px;
+}
+
+#declaracao {
+    flex: 1;
+    background: var(--bg);
+    color: var(--text);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 10px 14px;
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 13px;
+}
+
+#declaracao::placeholder {
+    color: var(--text-dim);
+}
+
+#declaracao:focus-visible {
+    outline: 2px solid var(--stack);
+    outline-offset: 2px;
+}
+
+#declarar {
+    background: var(--text);
+    color: var(--panel);
+    border: none;
+    border-radius: 8px;
+    padding: 0 20px;
+    font-family: 'Inter', sans-serif;
+    font-weight: 500;
+    font-size: 14px;
+    cursor: pointer;
+    transition: opacity 0.15s ease;
+}
+
+#declarar:hover {
+    opacity: 0.85;
+}
+
+#declarar:focus-visible {
+    outline: 2px solid var(--stack);
+    outline-offset: 2px;
+}
+
+/* Mensagem de erro de validação (criada via JS quando necessário) */
+#mensagem-erro {
+    font-size: 13px;
+    color: var(--danger);
+    padding: 0 4px;
+    min-height: 1em;
+}
+
+#mensagem-erro:not(:empty) {
+    background: var(--danger-soft);
+    border: 1px solid var(--danger);
+    border-radius: 8px;
+    padding: 10px 14px;
+}
+
+/* Área de memória: heap à esquerda, stack à direita */
+#resultado {
+    display: flex;
+    align-items: flex-start;
+    gap: 16px;
+}
+
+#heap-table,
+#stack-table {
+    flex: 1;
+    min-width: 0;
+    border-collapse: collapse;
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    overflow: hidden;
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 13px;
+}
+
+#heap-table thead th,
+#stack-table thead th {
+    background: var(--bg);
+    color: var(--text-dim);
+    font-family: 'Inter', sans-serif;
+    font-weight: 500;
+    font-size: 11px;
+    letter-spacing: 0.06em;
+    text-align: left;
+    padding: 10px 14px;
+    border-bottom: 1px solid var(--border);
+}
+
+#heap-table thead th:first-child::before {
+    content: "Heap · ";
+    color: var(--heap);
+}
+
+#stack-table thead th:first-child::before {
+    content: "Stack · ";
+    color: var(--stack);
+}
+
+#heap-table tbody td,
+#stack-table tbody td {
+    padding: 8px 14px;
+    border-bottom: 1px solid var(--border);
+    color: var(--text);
+}
+
+#heap-table tbody tr:last-child td,
+#stack-table tbody tr:last-child td {
+    border-bottom: none;
+}
+
+#heap-table tbody tr:hover,
+#stack-table tbody tr:hover {
+    background: var(--bg);
+}
+
+#heap-table tbody td:first-child {
+    color: var(--heap);
+}
+
+#stack-table tbody td:first-child {
+    color: var(--stack);
+}
+
+/* Botão de deletar, criado dinamicamente dentro da heap */
+#heap-table-body button {
+    background: transparent;
+    color: var(--danger);
+    border: 1px solid var(--danger);
+    border-radius: 6px;
+    padding: 3px 9px;
+    font-family: 'Inter', sans-serif;
+    font-size: 11px;
+    cursor: pointer;
+    transition: background 0.15s ease, color 0.15s ease;
+}
+
+#heap-table-body button:hover {
+    background: var(--danger);
+    color: var(--panel);
+}
+
+@media (max-width: 640px) {
+    #resultado {
+        flex-direction: column;
+    }
+}

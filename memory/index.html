@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Teste</title>
+</head>
+<body>
+    <div id="box-central">
+
+        <div id="tipo">
+            <h1 for="opcoes">Escolha o tipo da variável:</h1>
+            <select id="opcoes" name="opcoes">
+                <option value="Inteiro">Inteiro</option>
+                <option value="String">String</option>
+                <option value="Array">Array</option>
+            </select>
+        </div>
+
+
+        <div id="input-variavel">
+            <input id="declaracao">
+            <button id="declarar">Declarar</button> 
+        </div>
+
+        <div id="resultado">
+
+            <table id="heap-table">
+                <thead>
+                    <tr>
+                        <th>ENDEREÇO</th>
+                        <th>VALOR</th>
+                    </tr>
+                </thead>
+                <tbody id="heap-table-body">
+    
+                </tbody>
+            </table>
+
+            <table id="stack-table">
+                <thead>
+                    <tr>
+                        <th>ENDEREÇO</th>
+                        <th>VALOR</th>
+                    </tr>
+                </thead>
+
+                <tbody id="stack-table-body">
+               
+                
+                </tbody>
+            </table>
+
+
+        </div>
+
+
+        
+    </div>
+
+    <link rel="stylesheet" href="style.css">
+    <script src="remaster.js"></script>
+
+</body>
+</html>
