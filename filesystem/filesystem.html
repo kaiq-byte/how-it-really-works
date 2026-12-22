@@ -3,7 +3,8 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>O disco não sabe o que é um arquivo</title>
+<title data-en="The disk doesn't know what a file is">O disco não sabe o que é um arquivo</title>
+<script src="../assets/i18n.js"></script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
@@ -320,24 +321,24 @@
 
 <!-- HERO -->
 <section class="hero">
-  <div class="kicker">sistemas de arquivos — do bloco cru ao ext4</div>
-  <h1>O disco não sabe<br>o que é um arquivo.</h1>
-  <p>Para o hardware, um HD ou SSD é um array gigante de blocos numerados, todos do mesmo tamanho. "Pasta" e "arquivo" não existem aí — são uma construção de software. Role para ver como o ext4 constrói essa ilusão em cima de dois comandos.</p>
-  <div class="scroll-hint"><div class="bar"></div>role para baixo</div>
+  <div class="kicker"><span lang="pt">sistemas de arquivos — do bloco cru ao ext4</span><span lang="en">filesystems — from raw blocks to ext4</span></div>
+  <h1><span lang="pt">O disco não sabe<br>o que é um arquivo.</span><span lang="en">The disk doesn't know<br>what a file is.</span></h1>
+  <p><span lang="pt">Para o hardware, um HD ou SSD é um array gigante de blocos numerados, todos do mesmo tamanho. "Pasta" e "arquivo" não existem aí — são uma construção de software. Role para ver como o ext4 constrói essa ilusão em cima de dois comandos.</span><span lang="en">To the hardware, an HDD or SSD is a giant array of numbered blocks, all the same size. "Folder" and "file" don't exist there — they are a software construction. Scroll to see how ext4 builds that illusion on top of two commands.</span></p>
+  <div class="scroll-hint"><div class="bar"></div><span lang="pt">role para baixo</span><span lang="en">scroll down</span></div>
 </section>
 
 <!-- STORY -->
 <section class="story" id="story">
   <div class="story-visual">
     <div class="visual-stage">
-      <div class="grid-caption" id="gridCaption">98 blocos mostrados — um disco real tem bilhões</div>
+      <div class="grid-caption" id="gridCaption"><span lang="pt">98 blocos mostrados — um disco real tem bilhões</span><span lang="en">98 blocks shown — a real disk has billions</span></div>
       <div class="block-grid" id="blockGrid"></div>
       <svg id="linesSvg"></svg>
       <div class="overlay-text" id="overlayText"></div>
       <div class="inode-card" id="inodeCard">
         <div class="struct-title">struct ext4_inode { <span class="struct-tag">// inode 88</span></div>
         <div class="field-row"><span class="f-off">0x00</span><span class="f-decl">u16 i_mode</span><span class="f-val">0100644</span></div>
-        <div class="field-note">arquivo regular · rw-r--r--</div>
+        <div class="field-note"><span lang="pt">arquivo regular · rw-r--r--</span><span lang="en">regular file · rw-r--r--</span></div>
         <div class="field-row"><span class="f-off">0x04</span><span class="f-decl">u16 i_uid</span><span class="f-val">1000</span></div>
         <div class="field-note">joao</div>
         <div class="field-row"><span class="f-off">0x08</span><span class="f-decl">u64 i_size</span><span class="f-val">36864</span></div>
@@ -350,10 +351,10 @@
         <div class="struct-close">};</div>
       </div>
       <div class="dir-table" id="dirTable">
-        <div class="struct-title" style="color:#7A4EBF;">struct ext4_dir_entry[] { <span class="struct-tag">// bloco 6603</span></div>
-        <div class="dirent"><span class="de-idx">[0]</span><span class="de-name">"documento.txt"</span><span class="de-arrow">→</span><span class="de-inode">inode 88</span></div>
-        <div class="dirent"><span class="de-idx">[1]</span><span class="de-name">"foto.jpg"</span><span class="de-arrow">→</span><span class="de-inode">inode 245</span></div>
-        <div class="dirent"><span class="de-idx">[2]</span><span class="de-name">"projetos/"</span><span class="de-arrow">→</span><span class="de-inode">inode 12</span></div>
+        <div class="struct-title" style="color:#7A4EBF;">struct ext4_dir_entry[] { <span class="struct-tag">// <span lang="pt">bloco</span><span lang="en">block</span> 6603</span></div>
+        <div class="dirent"><span class="de-idx">[0]</span><span class="de-name"><span lang="pt">"documento.txt"</span><span lang="en">"document.txt"</span></span><span class="de-arrow">→</span><span class="de-inode">inode 88</span></div>
+        <div class="dirent"><span class="de-idx">[1]</span><span class="de-name"><span lang="pt">"foto.jpg"</span><span lang="en">"photo.jpg"</span></span><span class="de-arrow">→</span><span class="de-inode">inode 245</span></div>
+        <div class="dirent"><span class="de-idx">[2]</span><span class="de-name"><span lang="pt">"projetos/"</span><span lang="en">"projects/"</span></span><span class="de-arrow">→</span><span class="de-inode">inode 12</span></div>
         <div class="struct-close" style="color:#7A4EBF;">};</div>
       </div>
       <div class="cd-log" id="cdLog"></div>
@@ -363,62 +364,64 @@
   <div class="story-text">
 
     <div class="step" data-step="0">
-      <div class="tag">01 — o hardware</div>
-      <h2>Só existem dois comandos.</h2>
-      <p>Nem o controlador do disco, nem o sistema operacional antes de montar um filesystem, conhecem "arquivo". Existe um array numerado de blocos — geralmente 512 bytes ou 4096 bytes cada — e nada mais.</p>
-      <p>Todo bloco pode ser lido ou escrito, individualmente, por número.</p>
+      <div class="tag"><span lang="pt">01 — o hardware</span><span lang="en">01 — the hardware</span></div>
+      <h2><span lang="pt">Só existem dois comandos.</span><span lang="en">There are only two commands.</span></h2>
+      <p><span lang="pt">Nem o controlador do disco, nem o sistema operacional antes de montar um filesystem, conhecem "arquivo". Existe um array numerado de blocos — geralmente 512 bytes ou 4096 bytes cada — e nada mais.</span><span lang="en">Neither the disk controller nor the operating system, before it mounts a filesystem, knows what a "file" is. There is a numbered array of blocks — usually 512 or 4096 bytes each — and nothing else.</span></p>
+      <p><span lang="pt">Todo bloco pode ser lido ou escrito, individualmente, por número.</span><span lang="en">Every block can be read or written, individually, by number.</span></p>
     </div>
 
     <div class="step" data-step="1">
-      <div class="tag">02 — a instrução nativa</div>
-      <h2>READ_BLOCK(N) e WRITE_BLOCK(N, dados).</h2>
-      <p>É o vocabulário inteiro do hardware. A mesma lógica de LOAD/STORE que a CPU usa para endereçar a RAM — só que aqui o endereço é um bloco do disco, não uma posição de memória.</p>
-      <div class="callout">READ_BLOCK(42)<br>WRITE_BLOCK(42, dados)</div>
+      <div class="tag"><span lang="pt">02 — a instrução nativa</span><span lang="en">02 — the native instruction</span></div>
+      <h2><span lang="pt">READ_BLOCK(N) e WRITE_BLOCK(N, dados).</span><span lang="en">READ_BLOCK(N) and WRITE_BLOCK(N, data).</span></h2>
+      <p><span lang="pt">É o vocabulário inteiro do hardware. A mesma lógica de LOAD/STORE que a CPU usa para endereçar a RAM — só que aqui o endereço é um bloco do disco, não uma posição de memória.</span><span lang="en">That is the hardware's entire vocabulary. The same LOAD/STORE logic the CPU uses to address RAM — except here the address is a disk block, not a memory location.</span></p>
+      <div class="callout"><span lang="pt">READ_BLOCK(42)<br>WRITE_BLOCK(42, dados)</span><span lang="en">READ_BLOCK(42)<br>WRITE_BLOCK(42, data)</span></div>
     </div>
 
     <div class="step" data-step="2">
-      <div class="tag">03 — o problema real</div>
-      <h2>Um arquivo raramente cabe em um bloco.</h2>
-      <p>Um documento de 36 KB precisa de vários blocos — e o disco não tem obrigação nenhuma de colocá-los lado a lado. Eles podem cair em qualquer região livre, longe uns dos outros.</p>
-      <p>Sem um registro de quais blocos pertencem ao arquivo e em que ordem, os bytes recuperados viram ruído.</p>
+      <div class="tag"><span lang="pt">03 — o problema real</span><span lang="en">03 — the real problem</span></div>
+      <h2><span lang="pt">Um arquivo raramente cabe em um bloco.</span><span lang="en">A file rarely fits in one block.</span></h2>
+      <p><span lang="pt">Um documento de 36 KB precisa de vários blocos — e o disco não tem obrigação nenhuma de colocá-los lado a lado. Eles podem cair em qualquer região livre, longe uns dos outros.</span><span lang="en">A 36 KB document needs several blocks — and the disk has no obligation to put them side by side. They can land in any free region, far from each other.</span></p>
+      <p><span lang="pt">Sem um registro de quais blocos pertencem ao arquivo e em que ordem, os bytes recuperados viram ruído.</span><span lang="en">Without a record of which blocks belong to the file, and in what order, the bytes you read back are just noise.</span></p>
     </div>
 
     <div class="step" data-step="3">
-      <div class="tag">04 — a solução do ext4</div>
-      <h2>Um registro fixo por arquivo: o inode.</h2>
-      <p>O ext4 reserva, de antemão, uma região do disco só para metadados. Cada arquivo ganha um inode — uma entrada de tamanho fixo (256 bytes, tipicamente) guardada nessa tabela.</p>
-      <p>Na prática esse bloco é só bytes crus, mas o kernel os lê como uma <span class="mono">struct ext4_inode</span>: campos fixos, em offsets fixos. O inode não guarda o nome do arquivo — guarda quem é o dono, permissões, timestamps, tamanho — e, principalmente, onde estão os blocos de dados.</p>
+      <div class="tag"><span lang="pt">04 — a solução do ext4</span><span lang="en">04 — the ext4 solution</span></div>
+      <h2><span lang="pt">Um registro fixo por arquivo: o inode.</span><span lang="en">One fixed record per file: the inode.</span></h2>
+      <p><span lang="pt">O ext4 reserva, de antemão, uma região do disco só para metadados. Cada arquivo ganha um inode — uma entrada de tamanho fixo (256 bytes, tipicamente) guardada nessa tabela.</span><span lang="en">ext4 reserves, ahead of time, a region of the disk just for metadata. Each file gets an inode — a fixed-size entry (typically 256 bytes) stored in that table.</span></p>
+      <p><span lang="pt">Na prática esse bloco é só bytes crus, mas o kernel os lê como uma <span class="mono">struct ext4_inode</span>: campos fixos, em offsets fixos. O inode não guarda o nome do arquivo — guarda quem é o dono, permissões, timestamps, tamanho — e, principalmente, onde estão os blocos de dados.</span><span lang="en">In practice that block is just raw bytes, but the kernel reads them as a <span class="mono">struct ext4_inode</span>: fixed fields at fixed offsets. The inode does not store the file name — it stores the owner, permissions, timestamps, size — and, most importantly, where the data blocks are.</span></p>
     </div>
 
     <div class="step" data-step="4">
-      <div class="tag">05 — extents, não ponteiros soltos</div>
-      <h2>Em vez de um ponteiro por bloco, intervalos.</h2>
-      <p>Ao invés de listar block 5312, depois 5313, depois 5314... o inode do ext4 guarda faixas contínuas: <span class="mono">início + tamanho</span>. Um arquivo espalhado em três regiões vira só três entradas — não centenas.</p>
-      <p>E como cada entrada é uma faixa matemática, calcular "onde está o byte 30000 deste arquivo" é aritmética direta — não uma travessia sequencial.</p>
+      <div class="tag"><span lang="pt">05 — extents, não ponteiros soltos</span><span lang="en">05 — extents, not loose pointers</span></div>
+      <h2><span lang="pt">Em vez de um ponteiro por bloco, intervalos.</span><span lang="en">Ranges instead of one pointer per block.</span></h2>
+      <p><span lang="pt">Ao invés de listar block 5312, depois 5313, depois 5314... o inode do ext4 guarda faixas contínuas: <span class="mono">início + tamanho</span>. Um arquivo espalhado em três regiões vira só três entradas — não centenas.</span><span lang="en">Instead of listing block 5312, then 5313, then 5314... the ext4 inode stores contiguous ranges: <span class="mono">start + length</span>. A file spread across three regions becomes just three entries — not hundreds.</span></p>
+      <p><span lang="pt">E como cada entrada é uma faixa matemática, calcular "onde está o byte 30000 deste arquivo" é aritmética direta — não uma travessia sequencial.</span><span lang="en">And since each entry is a mathematical range, working out "where is byte 30000 of this file" is direct arithmetic — not a sequential walk.</span></p>
     </div>
 
     <div class="step" data-step="5">
-      <div class="tag">06 — diretório é arquivo</div>
-      <h2>Uma pasta também tem um inode.</h2>
-      <p>Um diretório é só um arquivo especial: seu conteúdo, guardado nos próprios blocos de dados, é um vetor de registros — <span class="mono">struct ext4_dir_entry</span> — e cada um desses registros é exatamente a relação nome ↔ inode.</p>
-      <div class="callout">documento.txt → inode 88
+      <div class="tag"><span lang="pt">06 — diretório é arquivo</span><span lang="en">06 — a directory is a file</span></div>
+      <h2><span lang="pt">Uma pasta também tem um inode.</span><span lang="en">A folder has an inode too.</span></h2>
+      <p><span lang="pt">Um diretório é só um arquivo especial: seu conteúdo, guardado nos próprios blocos de dados, é um vetor de registros — <span class="mono">struct ext4_dir_entry</span> — e cada um desses registros é exatamente a relação nome ↔ inode.</span><span lang="en">A directory is just a special file: its content, kept in its own data blocks, is an array of records — <span class="mono">struct ext4_dir_entry</span> — and each record is exactly the name ↔ inode mapping.</span></p>
+      <div class="callout"><span lang="pt">documento.txt → inode 88
 foto.jpg       → inode 245
-projetos/      → inode 12</div>
+projetos/      → inode 12</span><span lang="en">document.txt → inode 88
+photo.jpg      → inode 245
+projects/      → inode 12</span></div>
     </div>
 
     <div class="step" data-step="6">
-      <div class="tag">07 — a travessia completa</div>
-      <h2>Abrir "documento.txt" em quatro saltos.</h2>
-      <p>O caminho não tem atalho: ler o bloco do diretório → achar a linha com o nome → seguir para o inode 88 → ler os extents → ler os blocos de dados de fato.</p>
-      <p>Cada seta nesse caminho é, no fundo, uma chamada READ_BLOCK.</p>
+      <div class="tag"><span lang="pt">07 — a travessia completa</span><span lang="en">07 — the full walk</span></div>
+      <h2><span lang="pt">Abrir "documento.txt" em quatro saltos.</span><span lang="en">Opening "document.txt" in four hops.</span></h2>
+      <p><span lang="pt">O caminho não tem atalho: ler o bloco do diretório → achar a linha com o nome → seguir para o inode 88 → ler os extents → ler os blocos de dados de fato.</span><span lang="en">There is no shortcut: read the directory block → find the line with the name → follow it to inode 88 → read the extents → read the actual data blocks.</span></p>
+      <p><span lang="pt">Cada seta nesse caminho é, no fundo, uma chamada READ_BLOCK.</span><span lang="en">Every arrow along that path is, underneath, a READ_BLOCK call.</span></p>
     </div>
 
     <div class="step" data-step="7">
-      <div class="tag">08 — a rotina de um cd</div>
-      <h2>cd /home/folder1: a mesma travessia, encadeada duas vezes.</h2>
-      <p>O kernel resolve o caminho um componente por vez, e cada componente é a mesma dupla struct → struct que já vimos: primeiro acha o nome na tabela de diretório, depois lê o inode que ela aponta.</p>
-      <p>Para "/home/folder1" isso significa repetir o padrão duas vezes seguidas — uma para achar "home" dentro de "/", outra para achar "folder1" dentro de "home".</p>
-      <p>No fim, o processo não guarda um caminho de texto: guarda só o número do inode atual, o <span class="mono">cwd</span>.</p>
+      <div class="tag"><span lang="pt">08 — a rotina de um cd</span><span lang="en">08 — what a cd does</span></div>
+      <h2><span lang="pt">cd /home/folder1: a mesma travessia, encadeada duas vezes.</span><span lang="en">cd /home/folder1: the same walk, chained twice.</span></h2>
+      <p><span lang="pt">O kernel resolve o caminho um componente por vez, e cada componente é a mesma dupla struct → struct que já vimos: primeiro acha o nome na tabela de diretório, depois lê o inode que ela aponta.</span><span lang="en">The kernel resolves the path one component at a time, and each component is the same struct → struct pair we have already seen: first find the name in the directory table, then read the inode it points to.</span></p>
+      <p><span lang="pt">Para "/home/folder1" isso significa repetir o padrão duas vezes seguidas — uma para achar "home" dentro de "/", outra para achar "folder1" dentro de "home".</span><span lang="en">For "/home/folder1" that means repeating the pattern twice in a row — once to find "home" inside "/", and again to find "folder1" inside "home".</span></p>
+      <p><span lang="pt">No fim, o processo não guarda um caminho de texto: guarda só o número do inode atual, o <span class="mono">cwd</span>.</span><span lang="en">In the end, the process doesn't keep a text path: it keeps only the number of the current inode, the <span class="mono">cwd</span>.</span></p>
     </div>
 
   </div>
@@ -427,41 +430,41 @@ projetos/      → inode 12</div>
 <!-- STACK SECTION -->
 <section class="stack-section">
   <div class="head">
-    <div class="kicker">a pilha inteira, de cima a baixo</div>
-    <h2>ext4 é software. O hardware não sabe que ele existe.</h2>
-    <p>FAT, ext4 e NTFS não são hardwares diferentes — são três implementações de software que resolvem o mesmo problema com estruturas de dados internas diferentes. Por isso o mesmo pendrive físico aceita ser formatado como qualquer um dos três: o disco só recebe READ_BLOCK / WRITE_BLOCK, seja qual for o "dicionário" por cima.</p>
+    <div class="kicker"><span lang="pt">a pilha inteira, de cima a baixo</span><span lang="en">the whole stack, top to bottom</span></div>
+    <h2><span lang="pt">ext4 é software. O hardware não sabe que ele existe.</span><span lang="en">ext4 is software. The hardware doesn't know it exists.</span></h2>
+    <p><span lang="pt">FAT, ext4 e NTFS não são hardwares diferentes — são três implementações de software que resolvem o mesmo problema com estruturas de dados internas diferentes. Por isso o mesmo pendrive físico aceita ser formatado como qualquer um dos três: o disco só recebe READ_BLOCK / WRITE_BLOCK, seja qual for o "dicionário" por cima.</span><span lang="en">FAT, ext4 and NTFS are not different hardware — they are three software implementations that solve the same problem with different internal data structures. That is why the same physical USB stick can be formatted as any of the three: the disk only ever receives READ_BLOCK / WRITE_BLOCK, whatever "dictionary" sits on top.</span></p>
   </div>
   <div class="stack">
     <div class="stack-layer" data-layer>
-      <div class="name">Aplicação</div>
-      <div class="detail">"quero ler documento.txt"</div>
+      <div class="name"><span lang="pt">Aplicação</span><span lang="en">Application</span></div>
+      <div class="detail"><span lang="pt">"quero ler documento.txt"</span><span lang="en">"I want to read document.txt"</span></div>
     </div>
     <div class="stack-arrow">↓</div>
     <div class="stack-layer" data-layer>
-      <div class="name">Camada de filesystem — ext4 (software)</div>
-      <div class="detail">traduz o nome em: inode 88 → extents → blocos 5312–5316, 8810–8812, 20447</div>
+      <div class="name"><span lang="pt">Camada de filesystem — ext4 (software)</span><span lang="en">Filesystem layer — ext4 (software)</span></div>
+      <div class="detail"><span lang="pt">traduz o nome em: inode 88 → extents → blocos 5312–5316, 8810–8812, 20447</span><span lang="en">translates the name into: inode 88 → extents → blocks 5312–5316, 8810–8812, 20447</span></div>
     </div>
     <div class="stack-arrow">↓</div>
     <div class="stack-layer" data-layer>
-      <div class="name">Driver / controlador do disco</div>
+      <div class="name"><span lang="pt">Driver / controlador do disco</span><span lang="en">Driver / disk controller</span></div>
       <div class="detail">READ_BLOCK(5312), READ_BLOCK(5313)...</div>
     </div>
     <div class="stack-arrow">↓</div>
     <div class="stack-layer" data-layer>
-      <div class="name">Hardware do disco</div>
-      <div class="detail">só entende ler / escrever um bloco por número</div>
+      <div class="name"><span lang="pt">Hardware do disco</span><span lang="en">Disk hardware</span></div>
+      <div class="detail"><span lang="pt">só entende ler / escrever um bloco por número</span><span lang="en">only understands read / write one block by number</span></div>
     </div>
   </div>
-  <div class="stack-note">é o mesmo padrão da ISA de uma CPU: um vocabulário nativo fixo e pequeno, com tudo o que parece sofisticado construído em software por cima.</div>
+  <div class="stack-note"><span lang="pt">é o mesmo padrão da ISA de uma CPU: um vocabulário nativo fixo e pequeno, com tudo o que parece sofisticado construído em software por cima.</span><span lang="en">it is the same pattern as a CPU's ISA: a small, fixed native vocabulary, with everything that looks sophisticated built in software on top.</span></div>
 </section>
 
 <!-- CLOSING -->
 <section class="closing">
-  <div class="kicker">em resumo</div>
-  <h2>Arquivo é uma ideia. Bloco é o fato físico.</h2>
-  <p>O ext4 monta essa ideia com três peças: uma área reservada de inodes, um inode por arquivo guardando metadados e extents, e diretórios que são só arquivos cujo conteúdo mapeia nomes para números de inode.</p>
-  <p>Tudo isso roda como código comum — o file management system — dentro do sistema operacional. O disco, do começo ao fim, continua sem saber o que é um arquivo.</p>
-  <div class="sig">fim</div>
+  <div class="kicker"><span lang="pt">em resumo</span><span lang="en">in short</span></div>
+  <h2><span lang="pt">Arquivo é uma ideia. Bloco é o fato físico.</span><span lang="en">A file is an idea. A block is the physical fact.</span></h2>
+  <p><span lang="pt">O ext4 monta essa ideia com três peças: uma área reservada de inodes, um inode por arquivo guardando metadados e extents, e diretórios que são só arquivos cujo conteúdo mapeia nomes para números de inode.</span><span lang="en">ext4 builds that idea from three pieces: a reserved inode area, one inode per file holding metadata and extents, and directories that are just files whose content maps names to inode numbers.</span></p>
+  <p><span lang="pt">Tudo isso roda como código comum — o file management system — dentro do sistema operacional. O disco, do começo ao fim, continua sem saber o que é um arquivo.</span><span lang="en">All of it runs as ordinary code — the file management system — inside the operating system. The disk, from start to finish, still doesn't know what a file is.</span></p>
+  <div class="sig"><span lang="pt">fim</span><span lang="en">end</span></div>
 </section>
 
 <script>
@@ -548,7 +551,7 @@ const renderers = [
   /* 0 — plain array reveal */
   () => {
     clearAll();
-    caption.textContent = '98 blocos mostrados — um disco real tem bilhões';
+    caption.textContent = t('98 blocos mostrados — um disco real tem bilhões', '98 blocks shown — a real disk has billions');
     gsap.utils.toArray(cells).forEach((c,i)=>{
       c.textContent = fakeBlockNumber(i);
       gsap.fromTo(c, {opacity:0}, {opacity:1, delay:i*0.004, duration:.3, onStart:()=>c.style.opacity=1});
@@ -557,25 +560,25 @@ const renderers = [
   /* 1 — instructions, pulse block 42 */
   () => {
     clearAll();
-    caption.textContent = 'toda leitura ou escrita se resume a isto';
+    caption.textContent = t('toda leitura ou escrita se resume a isto', 'every read or write comes down to this');
     cells.forEach((c,i)=> c.textContent = fakeBlockNumber(i));
     cells[42].classList.add('pulse','extB');
-    overlay.textContent = 'READ_BLOCK(42)\nWRITE_BLOCK(42, dados)';
+    overlay.textContent = t('READ_BLOCK(42)\nWRITE_BLOCK(42, dados)', 'READ_BLOCK(42)\nWRITE_BLOCK(42, data)');
     overlay.classList.add('show');
   },
   /* 2 — scattered mess, no order info */
   () => {
     clearAll();
-    caption.textContent = 'os blocos de um único arquivo, espalhados';
+    caption.textContent = t('os blocos de um único arquivo, espalhados', 'the blocks of a single file, scattered');
     cells.forEach((c,i)=> c.textContent = fakeBlockNumber(i));
     SCATTERED.forEach(i=> cells[i].classList.add('scattered'));
-    overlay.textContent = 'quais blocos? em que ordem?';
+    overlay.textContent = t('quais blocos? em que ordem?', 'which blocks? in what order?');
     overlay.classList.add('show');
   },
   /* 3 — reserved inode table + inode card intro */
   () => {
     clearAll();
-    caption.textContent = 'uma faixa do disco é reservada para metadados';
+    caption.textContent = t('uma faixa do disco é reservada para metadados', 'a strip of the disk is reserved for metadata');
     cells.forEach((c,i)=> c.textContent = fakeBlockNumber(i));
     RESERVED.forEach(i=> cells[i].classList.add('reserved'));
     inodeCard.classList.add('show');
@@ -583,7 +586,7 @@ const renderers = [
   /* 4 — extents drawn as contiguous colored runs + lines from inode */
   () => {
     clearAll();
-    caption.textContent = 'extents: intervalos contínuos, não um ponteiro por bloco';
+    caption.textContent = t('extents: intervalos contínuos, não um ponteiro por bloco', 'extents: contiguous ranges, not one pointer per block');
     cells.forEach((c,i)=> c.textContent = fakeBlockNumber(i));
     RESERVED.forEach(i=> cells[i].classList.add('reserved'));
     EXT_A.forEach(i=> cells[i].classList.add('extA'));
@@ -599,7 +602,7 @@ const renderers = [
   /* 5 — directory block + table */
   () => {
     clearAll();
-    caption.textContent = 'um diretório é um arquivo cujo conteúdo é uma tabela';
+    caption.textContent = t('um diretório é um arquivo cujo conteúdo é uma tabela', 'a directory is a file whose content is a table');
     cells.forEach((c,i)=> c.textContent = fakeBlockNumber(i));
     DIRBLOCK.forEach(i=> cells[i].classList.add('dirblock'));
     EXT_A.forEach(i=> cells[i].classList.add('extA'));
@@ -610,7 +613,7 @@ const renderers = [
   /* 6 — full traversal, sequential highlight */
   () => {
     clearAll();
-    caption.textContent = 'nome → linha na tabela → inode → extents → blocos';
+    caption.textContent = t('nome → linha na tabela → inode → extents → blocos', 'name → table row → inode → extents → blocks');
     cells.forEach((c,i)=> c.textContent = fakeBlockNumber(i));
     DIRBLOCK.forEach(i=> cells[i].classList.add('dirblock'));
     dirTable.classList.add('show');
@@ -630,7 +633,7 @@ const renderers = [
   /* 7 — cd /home/folder1: two chained dirent → inode lookups */
   () => {
     clearAll();
-    caption.textContent = 'cd /home/folder1 — o mesmo padrão, duas vezes seguidas';
+    caption.textContent = t('cd /home/folder1 — o mesmo padrão, duas vezes seguidas', 'cd /home/folder1 — the same pattern, twice in a row');
     cells.forEach((c,i)=> c.textContent = fakeBlockNumber(i));
     RESERVED.forEach(i=> cells[i].classList.add('reserved'));
 
@@ -649,30 +652,30 @@ const renderers = [
 
     addLine('<span class="prompt">$</span> cd /home/folder1', 0);
 
-    addLine('<span class="step-n">1.</span> READ_BLOCK(2) <span class="comment">// dados de "/"</span>', .6);
+    addLine(t('<span class="step-n">1.</span> READ_BLOCK(2) <span class="comment">// dados de "/"</span>', '<span class="step-n">1.</span> READ_BLOCK(2) <span class="comment">// data of "/"</span>'), .6);
     gsap.delayedCall(.6, ()=>{ CD_ROOT_DIR.forEach(i=> cells[i].classList.add('dirblock')); });
     addLine('&nbsp;&nbsp;"home" <span class="arrow">→</span> inode 50', 1.1);
 
-    addLine('<span class="step-n">2.</span> READ_BLOCK(inode 50) <span class="comment">// tabela de inodes</span>', 1.7);
+    addLine(t('<span class="step-n">2.</span> READ_BLOCK(inode 50) <span class="comment">// tabela de inodes</span>', '<span class="step-n">2.</span> READ_BLOCK(inode 50) <span class="comment">// inode table</span>'), 1.7);
     gsap.delayedCall(1.7, ()=>{
       cells[CD_HOME_INODE_IDX].classList.add('extB');
       requestAnimationFrame(()=> drawLine(CD_ROOT_DIR[0], CD_HOME_INODE_IDX, true));
     });
-    addLine('&nbsp;&nbsp;extents <span class="arrow">→</span> bloco 7000', 2.2);
+    addLine(t('&nbsp;&nbsp;extents <span class="arrow">→</span> bloco 7000', '&nbsp;&nbsp;extents <span class="arrow">→</span> block 7000'), 2.2);
 
-    addLine('<span class="step-n">3.</span> READ_BLOCK(7000) <span class="comment">// dados de "/home"</span>', 2.8);
+    addLine(t('<span class="step-n">3.</span> READ_BLOCK(7000) <span class="comment">// dados de "/home"</span>', '<span class="step-n">3.</span> READ_BLOCK(7000) <span class="comment">// data of "/home"</span>'), 2.8);
     gsap.delayedCall(2.8, ()=>{
       CD_HOME_DIR.forEach(i=> cells[i].classList.add('homedir'));
       requestAnimationFrame(()=> drawLine(CD_HOME_INODE_IDX, CD_HOME_DIR[0], true));
     });
     addLine('&nbsp;&nbsp;"folder1" <span class="arrow">→</span> inode 91', 3.3);
 
-    addLine('<span class="step-n">4.</span> READ_BLOCK(inode 91) <span class="comment">// tabela de inodes</span>', 3.9);
+    addLine(t('<span class="step-n">4.</span> READ_BLOCK(inode 91) <span class="comment">// tabela de inodes</span>', '<span class="step-n">4.</span> READ_BLOCK(inode 91) <span class="comment">// inode table</span>'), 3.9);
     gsap.delayedCall(3.9, ()=>{
       cells[CD_FOLDER_INODE_IDX].classList.add('extA','pulse');
       requestAnimationFrame(()=> drawLine(CD_HOME_DIR[0], CD_FOLDER_INODE_IDX, true));
     });
-    addLine('&nbsp;&nbsp;i_mode = diretório <span class="ok">✓</span> — cwd = inode 91', 4.4);
+    addLine(t('&nbsp;&nbsp;i_mode = diretório <span class="ok">✓</span> — cwd = inode 91', '&nbsp;&nbsp;i_mode = directory <span class="ok">✓</span> — cwd = inode 91'), 4.4);
   },
 ];
 

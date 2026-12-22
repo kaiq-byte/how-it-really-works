@@ -242,3 +242,8 @@ body {
         flex-direction: column;
     }
 }
+
+/* English labels (see ../assets/i18n.js) */
+html[data-lang="en"] #box-central::before {
+    content: "Memory Simulator";
+}

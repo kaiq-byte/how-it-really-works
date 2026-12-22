@@ -222,17 +222,17 @@ function parseArray(valor) {
 function validaInteiro(valor) {
     valor = valor.trim()
     if (valor === "") {
-        return { valido: false, erro: "Digite um número inteiro." }
+        return { valido: false, erro: t("Digite um número inteiro.", "Type an integer.") }
     }
     if (!/^-?\d+$/.test(valor)) {
-        return { valido: false, erro: 'Só números inteiros são aceitos (ex: 42 ou -7).' }
+        return { valido: false, erro: t('Só números inteiros são aceitos (ex: 42 ou -7).', 'Only integers are accepted (e.g. 42 or -7).') }
     }
     return { valido: true }
 }
 
 function validaString(valor) {
     if (valor.trim() === "") {
-        return { valido: false, erro: "O texto não pode ficar vazio." }
+        return { valido: false, erro: t("O texto não pode ficar vazio.", "The text can't be empty.") }
     }
     return { valido: true }
 }
@@ -240,15 +240,15 @@ function validaString(valor) {
 function validaArray(valor) {
     valor = valor.trim()
     if (valor === "") {
-        return { valido: false, erro: "Digite ao menos um valor separado por vírgula." }
+        return { valido: false, erro: t("Digite ao menos um valor separado por vírgula.", "Type at least one value, separated by commas.") }
     }
     if (valor.endsWith(",")) {
-        return { valido: false, erro: "Remova a vírgula sobrando no final." }
+        return { valido: false, erro: t("Remova a vírgula sobrando no final.", "Remove the extra comma at the end.") }
     }
     const itens = valor.split(",")
     for (const item of itens) {
         if (item.trim() === "") {
-            return { valido: false, erro: "Há um item vazio entre as vírgulas." }
+            return { valido: false, erro: t("Há um item vazio entre as vírgulas.", "There is an empty item between the commas.") }
         }
     }
     return { valido: true }
@@ -347,7 +347,7 @@ function renderizaHeap() {
 
         if (criarBotao) {
                 const createDeletarButton = document.createElement("button")
-                createDeletarButton.textContent = "deletar"
+                createDeletarButton.textContent = t("deletar", "delete")
                 createDeletarButton.setAttribute("enderecoInicial", chave)
 
                 if (metaData[chave].tipo === "array") {
@@ -412,9 +412,9 @@ heapTableBody.addEventListener("click", (event) => {
 
 // Dica de formato exibida no input, para orientar o que digitar em cada tipo
 const dicasFormato = {
-    "Inteiro": "ex: 42  ou  -7",
-    "String": 'ex: ola mundo  (não deixe vazio)',
-    "Array": 'ex: "abc",123'
+    "Inteiro": t("ex: 42  ou  -7", "e.g. 42  or  -7"),
+    "String": t('ex: ola mundo  (não deixe vazio)', 'e.g. hello world  (don\'t leave it empty)'),
+    "Array": t('ex: "abc",123', 'e.g. "abc",123')
 }
 
 function atualizaDicaInput() {
@@ -422,4 +422,10 @@ function atualizaDicaInput() {
 }
 
 tipoVariavel.addEventListener('change', atualizaDicaInput)
+
+// Rótulo visível das opções (o value continua em português, é usado na lógica)
+// Visible option labels (the value stays in Portuguese, the logic uses it)
+for (const opcao of tipoVariavel.options) {
+    if (opcao.value === "Inteiro") opcao.textContent = t("Inteiro", "Integer")
+}
 atualizaDicaInput()

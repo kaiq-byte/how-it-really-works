@@ -1,5 +1,9 @@
 # FileSystem Visualizer
 
+**English** · [Português](#português)
+
+▶ **[Open the visualization](https://kaiq-byte.github.io/how-it-really-works/filesystem/filesystem.html)** — available in English and Portuguese.
+
 An interactive educational animation built with **HTML, CSS, and JavaScript** to visualize how a filesystem organizes and stores data.
 
 The project is designed to make filesystem concepts easier to understand by turning abstract ideas such as **files, directories, blocks, metadata, and disk storage** into visual representations.
@@ -59,3 +63,69 @@ AI was used as a tool to help create a **didactic visualization** of technical c
 The project is intended primarily as a learning resource and should not be treated as an authoritative technical reference.
 
 For technically rigorous information, consult the documentation and source code of the specific operating system or filesystem being studied.
+
+---
+
+## Português
+
+▶ **[Abrir a visualização](https://kaiq-byte.github.io/how-it-really-works/filesystem/filesystem.html?lang=pt)** — disponível em português e inglês.
+
+Uma animação educacional interativa feita com **HTML, CSS e JavaScript** para visualizar como um sistema de arquivos organiza e guarda dados.
+
+A ideia é facilitar o entendimento de conceitos de sistemas de arquivos, transformando ideias abstratas como **arquivos, diretórios, blocos, metadados e armazenamento em disco** em representações visuais.
+
+### Objetivo
+
+Sistemas de arquivos costumam ser explicados com conceitos abstratos, estruturas de dados e diagramas. Este projeto segue um caminho mais visual.
+
+Em vez de só ler:
+
+> "Um arquivo é representado por metadados e referências a blocos num dispositivo de armazenamento."
+
+você vê uma representação simplificada do que isso significa.
+
+O objetivo é **educação e intuição**, não reproduzir a implementação interna exata de um sistema operacional ou sistema de arquivos real.
+
+Sistemas de arquivos reais são bem mais complexos, e o comportamento interno varia conforme o sistema operacional, a implementação do sistema de arquivos, a tecnologia de armazenamento, os mecanismos de cache, o hardware e outros fatores.
+
+Por exemplo, a animação pode representar uma operação assim:
+
+```text
+Aplicação
+    ↓
+Sistema de arquivos
+    ↓
+Blocos
+    ↓
+Disco
+```
+
+Um sistema real envolve muitas camadas e mecanismos a mais, como:
+
+* Chamadas de sistema (system calls)
+* Virtual File System (VFS)
+* Estruturas de dados do kernel
+* Estruturas específicas de cada sistema de arquivos
+* Page cache
+* Buffering
+* Block I/O
+* Drivers de dispositivo
+* Controladores de armazenamento
+* Operações em nível de hardware
+* Journaling
+* Gerenciamento de metadados
+* Cache e operações assíncronas
+
+Por isso, **a sequência visual mostrada pela animação não deve ser interpretada como uma representação literal das operações exatas de um sistema de arquivos real.**
+
+As animações são simplificadas de propósito, para ajudar a construir um modelo mental conceitual.
+
+### Desenvolvimento com ajuda de IA
+
+Partes deste projeto, incluindo **a animação, o código e os conceitos visuais**, foram criadas ou auxiliadas por **Inteligência Artificial (IA)**.
+
+A IA foi usada como ferramenta para criar uma **visualização didática** de conceitos técnicos.
+
+O projeto é pensado principalmente como material de estudo e não deve ser tratado como referência técnica oficial.
+
+Para informação tecnicamente rigorosa, consulte a documentação e o código-fonte do sistema operacional ou sistema de arquivos que você está estudando.

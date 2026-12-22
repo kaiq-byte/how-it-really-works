@@ -1,10 +1,11 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="pt-BR">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>How It Really Works</title>
-<meta name="description" content="Interactive, visual explanations of computer science concepts: filesystems, memory, networking.">
+<title data-en="How It Really Works — visual computer science">How It Really Works — computação visual</title>
+<script src="assets/i18n.js"></script>
+<meta name="description" content="Interactive, visual explanations of computer science concepts: filesystems, memory, networking. Explicações visuais e interativas de computação: sistemas de arquivos, memória, redes.">
 <style>
   :root{
     --bg:#f4f3ee; --card:#fbfaf6; --ink:#16191b; --soft:#5b615e;
@@ -44,56 +45,56 @@
 </head>
 <body>
 <main>
-  <div class="kicker">Visual computer science</div>
+  <div class="kicker"><span lang="pt">Computação visual</span><span lang="en">Visual computer science</span></div>
   <h1>How It Really Works</h1>
-  <p class="lead">Interactive pages that make visible the concepts that usually live only as text or static diagrams: what a filesystem does with your file, where a variable sits in memory, how a packet reaches a process.</p>
-  <p class="lang">The visualizations are in Portuguese.</p>
+  <p class="lead"><span lang="pt">Páginas interativas que tornam visíveis conceitos que normalmente só existem como texto ou diagrama estático: o que um sistema de arquivos faz com o seu arquivo, onde uma variável fica na memória, como um pacote chega até um processo.</span><span lang="en">Interactive pages that make visible the concepts that usually live only as text or static diagrams: what a filesystem does with your file, where a variable sits in memory, how a packet reaches a process.</span></p>
+  <p class="lang"><span lang="pt">Todas as páginas estão em português e inglês — troque no botão PT / EN no canto da tela.</span><span lang="en">Every page is available in English and Portuguese — switch with the PT / EN button in the corner.</span></p>
 
   <section>
-    <h2>Operating systems &amp; memory</h2>
+    <h2><span lang="pt">Sistemas operacionais &amp; memória</span><span lang="en">Operating systems &amp; memory</span></h2>
     <div class="grid">
       <a class="card os" href="filesystem/filesystem.html">
-        <span class="tag">Filesystem</span>
-        <h3>The disk doesn't know what a file is</h3>
-        <p>How files and directories become metadata and blocks on disk.</p>
-        <span class="go">Open →</span>
+        <span class="tag"><span lang="pt">Sistema de arquivos</span><span lang="en">Filesystem</span></span>
+        <h3><span lang="pt">O disco não sabe o que é um arquivo</span><span lang="en">The disk doesn't know what a file is</span></h3>
+        <p><span lang="pt">Como arquivos e diretórios viram metadados e blocos no disco.</span><span lang="en">How files and directories become metadata and blocks on disk.</span></p>
+        <span class="go"><span lang="pt">Abrir →</span><span lang="en">Open →</span></span>
       </a>
       <a class="card mem" href="memory/index.html">
-        <span class="tag">Memory</span>
-        <h3>Stack &amp; Heap simulator</h3>
-        <p>Declare integers, strings and arrays and watch the bytes and hex addresses on the heap, with the pointer on the stack.</p>
-        <span class="go">Open →</span>
+        <span class="tag"><span lang="pt">Memória</span><span lang="en">Memory</span></span>
+        <h3><span lang="pt">Simulador de Stack &amp; Heap</span><span lang="en">Stack &amp; Heap simulator</span></h3>
+        <p><span lang="pt">Declare inteiros, strings e arrays e veja os bytes e os endereços hexadecimais na heap, com o ponteiro na stack.</span><span lang="en">Declare integers, strings and arrays and watch the bytes and hex addresses on the heap, with the pointer on the stack.</span></p>
+        <span class="go"><span lang="pt">Abrir →</span><span lang="en">Open →</span></span>
       </a>
     </div>
   </section>
 
   <section>
-    <h2>Networking</h2>
+    <h2><span lang="pt">Redes</span><span lang="en">Networking</span></h2>
     <div class="grid">
       <a class="card net" href="networking/pacote-socket-processo.html">
         <span class="tag">Sockets</span>
-        <h3>Packet ↔ Socket ↔ Process</h3>
-        <p>Why "the packet goes to the process" is misleading: there is always a socket in between.</p>
-        <span class="go">Open →</span>
+        <h3><span lang="pt">Pacote ↔ Socket ↔ Processo</span><span lang="en">Packet ↔ Socket ↔ Process</span></h3>
+        <p><span lang="pt">Por que "o pacote vai para o processo" é enganoso: sempre existe um socket no meio.</span><span lang="en">Why "the packet goes to the process" is misleading: there is always a socket in between.</span></p>
+        <span class="go"><span lang="pt">Abrir →</span><span lang="en">Open →</span></span>
       </a>
       <a class="card net" href="networking/netmap.html">
-        <span class="tag">Routing</span>
-        <h3>NETMAP: packet routing</h3>
-        <p>A fictional network of clients, routers, ISPs and a backbone, with packets animated hop by hop.</p>
-        <span class="go">Open →</span>
+        <span class="tag"><span lang="pt">Roteamento</span><span lang="en">Routing</span></span>
+        <h3><span lang="pt">NETMAP: roteamento de pacotes</span><span lang="en">NETMAP: packet routing</span></h3>
+        <p><span lang="pt">Uma rede fictícia de clientes, roteadores, ISPs e um backbone, com pacotes animados salto a salto.</span><span lang="en">A fictional network of clients, routers, ISPs and a backbone, with packets animated hop by hop.</span></p>
+        <span class="go"><span lang="pt">Abrir →</span><span lang="en">Open →</span></span>
       </a>
       <a class="card net" href="networking/rdt3.0.html">
         <span class="tag">Transport</span>
-        <h3>Reliable data transfer (rdt3.0)</h3>
-        <p>Stop-and-wait, ACK/NAK, sequence numbers and timeouts over a channel that corrupts and loses packets.</p>
-        <span class="go">Open →</span>
+        <h3><span lang="pt">Transferência confiável de dados (rdt3.0)</span><span lang="en">Reliable data transfer (rdt3.0)</span></h3>
+        <p><span lang="pt">Stop-and-wait, ACK/NAK, números de sequência e timeouts num canal que corrompe e perde pacotes.</span><span lang="en">Stop-and-wait, ACK/NAK, sequence numbers and timeouts over a channel that corrupts and loses packets.</span></p>
+        <span class="go"><span lang="pt">Abrir →</span><span lang="en">Open →</span></span>
       </a>
     </div>
   </section>
 
-  <p class="note">These are didactic abstractions, not faithful simulations: many real details are left out on purpose so each page can focus on one idea. Parts were made with the help of AI. Use them to build intuition, and turn to documentation, RFCs and textbooks for precision.</p>
+  <p class="note"><span lang="pt">São abstrações didáticas, não simulações fiéis: muitos detalhes reais ficaram de fora de propósito para cada página focar numa ideia só. Partes foram feitas com ajuda de IA. Use para construir intuição e recorra a documentação, RFCs e livros para ter precisão.</span><span lang="en">These are didactic abstractions, not faithful simulations: many real details are left out on purpose so each page can focus on one idea. Parts were made with the help of AI. Use them to build intuition, and turn to documentation, RFCs and textbooks for precision.</span></p>
 
-  <footer>Source on <a href="https://github.com/kaiq-byte/how-it-really-works">GitHub</a>.</footer>
+  <footer><span lang="pt">Código no</span><span lang="en">Source on</span> <a href="https://github.com/kaiq-byte/how-it-really-works">GitHub</a>.</footer>
 </main>
 </body>
 </html>

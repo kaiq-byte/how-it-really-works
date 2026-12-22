@@ -2,7 +2,8 @@
 <html lang="pt-BR">
 <head>
 <meta charset="UTF-8">
-<title>Animações de protocolo - escolha</title>
+<title data-en="Reliable data transfer (rdt3.0) — protocol animations">Animações de protocolo - escolha</title>
+<script src="../assets/i18n.js"></script>
 <style>
   :root{
     --ink:#1a1a1a;
@@ -276,7 +277,7 @@
 <body>
 
 <div class="switcher">
-  <button id="btnV3" class="active">Simulador interativo</button>
+  <button id="btnV3" class="active"><span lang="pt">Simulador interativo</span><span lang="en">Interactive simulator</span></button>
   <button id="btnV1">ACK / NAK</button>
   <button id="btnV2">Seq numbers</button>
 </div>
@@ -287,27 +288,38 @@
 <div id="blockV3" class="anim-block active">
 
   <div class="title-wrap">
-    <p class="title">Simulador: Stop-and-Wait / rdt3.0 <span class="arrow">&#8594;</span> escolha o destino de cada envio</p>
-    <p class="subtitle">
+    <p class="title"><span lang="pt">Simulador</span><span lang="en">Simulator</span>: Stop-and-Wait / rdt3.0 <span class="arrow">&#8594;</span> <span lang="pt">escolha o destino de cada envio</span><span lang="en">choose the fate of each transmission</span></p>
+    <p class="subtitle"><span lang="pt">
       A cada envio, você decide se o pacote chega <b>OK</b>, chega <b>corrompido</b> ou <b>se perde</b>.
       O receptor reage de acordo com a lógica real (checksum + número de sequência): pacote corrompido
       vira <b>NAK</b>, pacote OK e esperado é entregue e vira <b>ACK</b>, pacote OK duplicado é descartado
       mas ainda gera <b>ACK</b>. Depois você decide o que acontece com essa resposta no caminho de volta.
       O ACK/NAK carrega o número de sequência a que se refere, como no protocolo real.
-    </p>
-    <p class="subtitle">
+    </span><span lang="en">
+      On every transmission, you decide whether the packet arrives <b>OK</b>, arrives <b>corrupted</b> or <b>gets lost</b>.
+      The receiver reacts following the real logic (checksum + sequence number): a corrupted packet
+      becomes a <b>NAK</b>, an OK and expected packet is delivered and becomes an <b>ACK</b>, an OK duplicate is discarded
+      but still produces an <b>ACK</b>. Then you decide what happens to that reply on its way back.
+      The ACK/NAK carries the sequence number it refers to, as in the real protocol.
+    </span></p>
+    <p class="subtitle"><span lang="pt">
       <b>Nota:</b> isto é o protocolo <b>Stop-and-Wait (rdt3.0)</b> — o modelo didático de transferência
       confiável de dados (um pacote por vez, ACK/NAK, checksum, timeout, bit de sequência) em que a
       confiabilidade do TCP se baseia. O TCP em si usa apenas ACK cumulativo (sem NAK), números de
       sequência por byte e janela deslizante com vários pacotes em voo ao mesmo tempo.
-    </p>
+    </span><span lang="en">
+      <b>Note:</b> this is the <b>Stop-and-Wait (rdt3.0)</b> protocol — the textbook model of reliable
+      data transfer (one packet at a time, ACK/NAK, checksum, timeout, sequence bit) that TCP's
+      reliability builds on. TCP itself uses only cumulative ACKs (no NAK), per-byte sequence
+      numbers and a sliding window with several packets in flight at once.
+    </span></p>
   </div>
 
   <div class="v3-wrap">
     <div class="v3-status">
-      <div class="v3-badge"><span>SEQ atual do emissor:</span> <b id="v3-seq-sender">0</b></div>
-      <div class="v3-badge"><span>Receptor espera SEQ:</span> <b id="v3-seq-receiver">0</b></div>
-      <div class="v3-badge ok"><span>Pacotes entregues:</span> <b id="v3-delivered">0</b></div>
+      <div class="v3-badge"><span><span lang="pt">SEQ atual do emissor:</span><span lang="en">Sender's current SEQ:</span></span> <b id="v3-seq-sender">0</b></div>
+      <div class="v3-badge"><span><span lang="pt">Receptor espera SEQ:</span><span lang="en">Receiver expects SEQ:</span></span> <b id="v3-seq-receiver">0</b></div>
+      <div class="v3-badge ok"><span><span lang="pt">Pacotes entregues:</span><span lang="en">Packets delivered:</span></span> <b id="v3-delivered">0</b></div>
     </div>
 
     <div class="v3-stage-wrap" id="v3-stage-wrap">
@@ -325,24 +337,24 @@
     </div>
 
     <div class="v3-panel">
-      <p class="v3-prompt" id="v3-prompt">Carregando…</p>
+      <p class="v3-prompt" id="v3-prompt"><span lang="pt">Carregando…</span><span lang="en">Loading…</span></p>
       <div class="v3-choices" id="v3-choices"></div>
     </div>
 
     <div class="v3-legend">
-      <span><i class="v3-dot" style="background:var(--blue)"></i> pacote</span>
+      <span><i class="v3-dot" style="background:var(--blue)"></i><span lang="pt"> pacote</span><span lang="en"> packet</span></span>
       <span><i class="v3-dot" style="background:var(--green)"></i> ack</span>
       <span><i class="v3-dot" style="background:var(--amber)"></i> nak</span>
-      <span><i class="v3-dot" style="background:var(--red)"></i> corrompido</span>
-      <span><i class="v3-dot" style="background:var(--orange)"></i> perdido / timeout</span>
+      <span><i class="v3-dot" style="background:var(--red)"></i><span lang="pt"> corrompido</span><span lang="en"> corrupted</span></span>
+      <span><i class="v3-dot" style="background:var(--orange)"></i><span lang="pt"> perdido / timeout</span><span lang="en"> lost / timeout</span></span>
     </div>
 
     <div class="v3-log-wrap">
-      <p class="v3-log-title">Histórico de eventos</p>
+      <p class="v3-log-title"><span lang="pt">Histórico de eventos</span><span lang="en">Event history</span></p>
       <ol class="v3-log" id="v3-log"></ol>
     </div>
 
-    <div class="replay-row"><button class="replayBtn" id="v3-reset">Reiniciar simulação</button></div>
+    <div class="replay-row"><button class="replayBtn" id="v3-reset"><span lang="pt">Reiniciar simulação</span><span lang="en">Restart simulation</span></button></div>
   </div>
 </div>
 
@@ -352,7 +364,7 @@
 <div id="blockV1" class="anim-block">
 
   <div class="title-wrap">
-    <p class="title">Aqui pacotes podem ir corrompidos <span class="arrow">&#8594;</span> solução ack/nak</p>
+    <p class="title"><span lang="pt">Aqui pacotes podem ir corrompidos</span><span lang="en">Here packets can get corrupted</span> <span class="arrow">&#8594;</span> <span lang="pt">solução ack/nak</span><span lang="en">the ack/nak solution</span></p>
   </div>
 
   <div class="stage" style="aspect-ratio:900/650;">
@@ -412,7 +424,7 @@
     </svg>
   </div>
 
-  <div class="replay-row"><button class="replayBtn" data-target="1">Reiniciar animação</button></div>
+  <div class="replay-row"><button class="replayBtn" data-target="1"><span lang="pt">Reiniciar animação</span><span lang="en">Restart animation</span></button></div>
 </div>
 
 <!-- ============================================================
@@ -421,12 +433,16 @@
 <div id="blockV2" class="anim-block">
 
   <div class="title-wrap">
-    <p class="title">Pacotes corrompidos… e o ACK/NAK também</p>
-    <p class="subtitle">
+    <p class="title"><span lang="pt">Pacotes corrompidos… e o ACK/NAK também</span><span lang="en">Corrupted packets… and corrupted ACK/NAKs too</span></p>
+    <p class="subtitle"><span lang="pt">
       <b>Solução:</b> checar se o ACK/NAK está corrompido e reenviar o pacote.
       Isso cria um novo problema menor: o receiver pode receber <b>pacotes duplicados</b>.
       <b>Solução:</b> adicionar um número de sequência (seq) ao pacote.
-    </p>
+    </span><span lang="en">
+      <b>Solution:</b> check whether the ACK/NAK is corrupted and resend the packet.
+      That creates a smaller new problem: the receiver may get <b>duplicate packets</b>.
+      <b>Solution:</b> add a sequence number (seq) to the packet.
+    </span></p>
   </div>
 
   <div class="stage" style="aspect-ratio:900/800;">
@@ -503,7 +519,7 @@
     </svg>
   </div>
 
-  <div class="replay-row"><button class="replayBtn" data-target="2">Reiniciar animação</button></div>
+  <div class="replay-row"><button class="replayBtn" data-target="2"><span lang="pt">Reiniciar animação</span><span lang="en">Restart animation</span></button></div>
 </div>
 
 <script>
@@ -714,7 +730,7 @@
       line.style.strokeDasharray = '5 6';
       animateDraw(line, 320);
       makeText((x1+xe)/2, (y1+ye)/2 - 10, label);
-      const cross = makeText(xe + 14, ye + 4, '✕ perdido', 'small');
+      const cross = makeText(xe + 14, ye + 4, t('✕ perdido', '✕ lost'), 'small');
       cross.style.fill = 'var(--orange)';
       return;
     }
@@ -736,9 +752,9 @@
     // kind: 'packet' | 'response'
     v3choices.innerHTML = '';
     const opts = [
-      { fate:'ok', cls:'ok', label:'Chega OK' },
-      { fate:'corrupt', cls:'corrupt', label: kind === 'packet' ? 'Chega corrompido' : 'Chega corrompida' },
-      { fate:'lost', cls:'lost', label:'Se perde no caminho' },
+      { fate:'ok', cls:'ok', label:t('Chega OK', 'Arrives OK') },
+      { fate:'corrupt', cls:'corrupt', label: t(kind === 'packet' ? 'Chega corrompido' : 'Chega corrompida', 'Arrives corrupted') },
+      { fate:'lost', cls:'lost', label:t('Se perde no caminho', 'Gets lost on the way') },
     ];
     opts.forEach(o => {
       const b = document.createElement('button');
@@ -757,9 +773,9 @@
   /* ---------- envio do pacote ---------- */
   function sendPacket(isRetry){
     setBusy(false);
-    const label = `pkt ${v3state.pktNum} SEQ ${v3state.senderSeq}` + (isRetry ? ' (reenvio)' : '');
-    v3prompt.innerHTML = `📦 Emissor envia <b>${label}</b>, a caminho do receptor. O que acontece com ele?`;
-    logEvent(`Emissor envia ${label}.`);
+    const label = `pkt ${v3state.pktNum} SEQ ${v3state.senderSeq}` + (isRetry ? t(' (reenvio)', ' (resend)') : '');
+    v3prompt.innerHTML = t(`📦 Emissor envia <b>${label}</b>, a caminho do receptor. O que acontece com ele?`, `📦 Sender sends <b>${label}</b> towards the receiver. What happens to it?`);
+    logEvent(t(`Emissor envia ${label}.`, `Sender sends ${label}.`));
     pendingLeg = { leg: drawPending('fwd', label), kind:'packet', label };
     setChoices('packet');
   }
@@ -770,8 +786,8 @@
     // o ACK/NAK carrega o SEQ do pacote ao qual se refere — é isso que permite
     // ao emissor (em teoria) reconhecer uma confirmação velha/duplicada.
     const label = `${type.toUpperCase()} ${v3state.senderSeq}`;
-    v3prompt.innerHTML = `↩️ Receptor responde com <b>${label}</b>, a caminho do emissor. O que acontece com essa resposta?`;
-    logEvent(`Receptor envia ${label}.`);
+    v3prompt.innerHTML = t(`↩️ Receptor responde com <b>${label}</b>, a caminho do emissor. O que acontece com essa resposta?`, `↩️ Receiver replies with <b>${label}</b> towards the sender. What happens to this reply?`);
+    logEvent(t(`Receptor envia ${label}.`, `Receiver sends ${label}.`));
     pendingLeg = { leg: drawPending('bwd', label), kind:'response', respType:type, label };
     setChoices('response');
   }
@@ -795,9 +811,9 @@
   function handlePacketFate(fate, leg){
     if(fate === 'lost'){
       addTempNote(leg, ['timeout —', 'no reply arrived'], 250, 1300);
-      logEvent('Pacote perdido no canal — nunca chega ao receptor.', 'retry');
+      logEvent(t('Pacote perdido no canal — nunca chega ao receptor.', 'Packet lost in the channel — it never reaches the receiver.'), 'retry');
       setTimeout(() => {
-        logEvent('Timeout no emissor: nenhuma resposta chegou → reenvia o pacote.', 'retry');
+        logEvent(t('Timeout no emissor: nenhuma resposta chegou → reenvia o pacote.', 'Timeout at the sender: no reply arrived → resend the packet.'), 'retry');
         sendPacket(true);
       }, 900);
       return;
@@ -805,7 +821,7 @@
     if(fate === 'corrupt'){
       addTempNote(leg, ['check corrupted packet', 'with checksum'], 80, 900);
       addTempNote(leg, ['packet corrupted'], 950, 1100);
-      logEvent('Pacote chega corrompido: checksum falha no receptor → receptor envia NAK.');
+      logEvent(t('Pacote chega corrompido: checksum falha no receptor → receptor envia NAK.', 'Packet arrives corrupted: checksum fails at the receiver → receiver sends NAK.'));
       setTimeout(() => sendResponse('nak'), 950);
       return;
     }
@@ -813,13 +829,13 @@
     addTempNote(leg, ['check if packet is', 'corrupted or duplicate'], 80, 900);
     if(v3state.senderSeq === v3state.expectedSeq){
       addTempNote(leg, ['packet ok'], 950, 1100);
-      logEvent(`Pacote chega OK e é o esperado (SEQ ${v3state.senderSeq}) → receptor entrega à aplicação e envia ACK.`);
+      logEvent(t(`Pacote chega OK e é o esperado (SEQ ${v3state.senderSeq}) → receptor entrega à aplicação e envia ACK.`, `Packet arrives OK and is the expected one (SEQ ${v3state.senderSeq}) → receiver delivers it to the application and sends ACK.`));
       v3state.delivered += 1;
       v3state.expectedSeq = 1 - v3state.expectedSeq;
       updateStatus();
     } else {
       addTempNote(leg, ['packet duplicate', "don't deliver it"], 950, 1300);
-      logEvent(`Pacote chega OK mas é duplicado (receptor já espera SEQ ${v3state.expectedSeq}) → descarta e reenvia ACK.`);
+      logEvent(t(`Pacote chega OK mas é duplicado (receptor já espera SEQ ${v3state.expectedSeq}) → descarta e reenvia ACK.`, `Packet arrives OK but is a duplicate (receiver already expects SEQ ${v3state.expectedSeq}) → discard it and resend ACK.`));
     }
     setTimeout(() => sendResponse('ack'), 950);
   }
@@ -829,9 +845,9 @@
     const label = pendingLeg.label;
     if(fate === 'lost'){
       addTempNote(leg, ['timeout —', 'no reply arrived'], 250, 1300);
-      logEvent(`${label} perdido no canal — nunca chega ao emissor.`, 'retry');
+      logEvent(t(`${label} perdido no canal — nunca chega ao emissor.`, `${label} lost in the channel — it never reaches the sender.`), 'retry');
       setTimeout(() => {
-        logEvent('Timeout no emissor: nenhuma confirmação chegou → reenvia o pacote.', 'retry');
+        logEvent(t('Timeout no emissor: nenhuma confirmação chegou → reenvia o pacote.', 'Timeout at the sender: no acknowledgement arrived → resend the packet.'), 'retry');
         sendPacket(true);
       }, 900);
       return;
@@ -839,18 +855,18 @@
     addTempNote(leg, ['check if ack/nak', 'is corrupted'], 80, 900);
     if(fate === 'corrupt'){
       addTempNote(leg, ['ack/nak corrupted,', 'resending'], 950, 1300);
-      logEvent(`${label} chega corrompido: emissor não consegue interpretar → trata como perda e reenvia o pacote.`, 'retry');
+      logEvent(t(`${label} chega corrompido: emissor não consegue interpretar → trata como perda e reenvia o pacote.`, `${label} arrives corrupted: the sender can't read it → treats it as lost and resends the packet.`), 'retry');
       setTimeout(() => sendPacket(true), 950);
       return;
     }
     // fate === 'ok'
     if(type === 'nak'){
       addTempNote(leg, ['if is nak,', 'resend the packet'], 950, 1300);
-      logEvent(`${label} chega OK ao emissor → emissor reenvia o pacote.`, 'retry');
+      logEvent(t(`${label} chega OK ao emissor → emissor reenvia o pacote.`, `${label} reaches the sender OK → sender resends the packet.`), 'retry');
       setTimeout(() => sendPacket(true), 950);
     } else {
       addTempNote(leg, ['if ack,', 'then do nothing'], 950, 1300);
-      logEvent(`${label} chega OK ao emissor → confirma a entrega de pkt ${v3state.pktNum}. Emissor avança para o próximo pacote.`, 'success');
+      logEvent(t(`${label} chega OK ao emissor → confirma a entrega de pkt ${v3state.pktNum}. Emissor avança para o próximo pacote.`, `${label} reaches the sender OK → confirms delivery of pkt ${v3state.pktNum}. Sender moves on to the next packet.`), 'success');
       v3state.pktNum += 1;
       v3state.senderSeq = 1 - v3state.senderSeq;
       updateStatus();

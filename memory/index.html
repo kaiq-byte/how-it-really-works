@@ -1,15 +1,16 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="pt-BR">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Simulador de Memória (Heap &amp; Stack)</title>
+    <title data-en="Memory Simulator (Heap &amp; Stack)">Simulador de Memória (Heap &amp; Stack)</title>
+    <script src="../assets/i18n.js"></script>
 </head>
 <body>
     <div id="box-central">
 
         <div id="tipo">
-            <h1 for="opcoes">Escolha o tipo da variável:</h1>
+            <h1 for="opcoes"><span lang="pt">Escolha o tipo da variável:</span><span lang="en">Choose the variable type:</span></h1>
             <select id="opcoes" name="opcoes">
                 <option value="Inteiro">Inteiro</option>
                 <option value="String">String</option>
@@ -20,7 +21,7 @@
 
         <div id="input-variavel">
             <input id="declaracao">
-            <button id="declarar">Declarar</button> 
+            <button id="declarar"><span lang="pt">Declarar</span><span lang="en">Declare</span></button> 
         </div>
 
         <div id="resultado">
@@ -28,8 +29,8 @@
             <table id="heap-table">
                 <thead>
                     <tr>
-                        <th>ENDEREÇO</th>
-                        <th>VALOR</th>
+                        <th><span lang="pt">ENDEREÇO</span><span lang="en">ADDRESS</span></th>
+                        <th><span lang="pt">VALOR</span><span lang="en">VALUE</span></th>
                     </tr>
                 </thead>
                 <tbody id="heap-table-body">
@@ -40,8 +41,8 @@
             <table id="stack-table">
                 <thead>
                     <tr>
-                        <th>ENDEREÇO</th>
-                        <th>VALOR</th>
+                        <th><span lang="pt">ENDEREÇO</span><span lang="en">ADDRESS</span></th>
+                        <th><span lang="pt">VALOR</span><span lang="en">VALUE</span></th>
                     </tr>
                 </thead>
 

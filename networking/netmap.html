@@ -3,7 +3,8 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>NETMAP // Simulador de Roteamento de Pacotes</title>
+<title data-en="NETMAP // Packet Routing Simulator">NETMAP // Simulador de Roteamento de Pacotes</title>
+<script src="../assets/i18n.js"></script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
@@ -199,10 +200,10 @@
 <div class="app">
   <header>
     <div>
-      <div class="brand">NETMAP <span>//</span> Simulador de Roteamento de Pacotes</div>
-      <p>Rede com múltiplas redes locais, roteadores, ISPs interligados, um backbone e um servidor de aplicação. A cada clique, dois computadores são sorteados na rede para representar origem e destino.</p>
+      <div class="brand">NETMAP <span>//</span> <span lang="pt">Simulador de Roteamento de Pacotes</span><span lang="en">Packet Routing Simulator</span></div>
+      <p><span lang="pt">Rede com múltiplas redes locais, roteadores, ISPs interligados, um backbone e um servidor de aplicação. A cada clique, dois computadores são sorteados na rede para representar origem e destino.</span><span lang="en">A network with several local networks, routers, interconnected ISPs, a backbone and an application server. On every click, two computers are picked at random to be the source and the destination.</span></p>
     </div>
-    <div class="status"><span class="dot"></span><span id="statusText">OCIOSO</span></div>
+    <div class="status"><span class="dot"></span><span id="statusText"><span lang="pt">OCIOSO</span><span lang="en">IDLE</span></span></div>
   </header>
   <main>
     <div class="map-wrap">
@@ -221,34 +222,34 @@
     <aside class="console">
       <div class="controls">
         <button class="mode-btn" id="btnDirect">
-          <div class="mb-head"><span class="mb-icon">⇄</span>ENVIO DIRETO (PONTO A PONTO)</div>
-          <div class="mb-desc">Sorteia dois computadores da rede. O pacote sai da origem e percorre roteadores, ISPs e o backbone até chegar direto ao destino, sem passar pelo servidor.</div>
+          <div class="mb-head"><span class="mb-icon">⇄</span><span lang="pt">ENVIO DIRETO (PONTO A PONTO)</span><span lang="en">DIRECT SEND (PEER TO PEER)</span></div>
+          <div class="mb-desc"><span lang="pt">Sorteia dois computadores da rede. O pacote sai da origem e percorre roteadores, ISPs e o backbone até chegar direto ao destino, sem passar pelo servidor.</span><span lang="en">Picks two computers on the network. The packet leaves the source and travels through routers, ISPs and the backbone straight to the destination, without going through the server.</span></div>
         </button>
         <button class="mode-btn" id="btnServer">
-          <div class="mb-head"><span class="mb-icon">🗄</span>ENVIO VIA SERVIDOR</div>
-          <div class="mb-desc">Sorteia dois computadores da rede. A origem envia ao servidor, que confirma o recebimento e encaminha ao destino. A resposta do destino também passa pelo servidor antes de voltar à origem.</div>
+          <div class="mb-head"><span class="mb-icon">🗄</span><span lang="pt">ENVIO VIA SERVIDOR</span><span lang="en">SEND THROUGH THE SERVER</span></div>
+          <div class="mb-desc"><span lang="pt">Sorteia dois computadores da rede. A origem envia ao servidor, que confirma o recebimento e encaminha ao destino. A resposta do destino também passa pelo servidor antes de voltar à origem.</span><span lang="en">Picks two computers on the network. The source sends to the server, which acknowledges receipt and forwards to the destination. The destination's reply also goes through the server before returning to the source.</span></div>
         </button>
       </div>
       <div class="legend">
-        <h4>Elementos da rede</h4>
+        <h4><span lang="pt">Elementos da rede</span><span lang="en">Network elements</span></h4>
         <div class="chips">
-          <div class="chip"><i style="background:var(--client)"></i>Cliente</div>
-          <div class="chip"><i style="background:var(--router)"></i>Roteador</div>
+          <div class="chip"><i style="background:var(--client)"></i><span lang="pt">Cliente</span><span lang="en">Client</span></div>
+          <div class="chip"><i style="background:var(--router)"></i><span lang="pt">Roteador</span><span lang="en">Router</span></div>
           <div class="chip"><i style="background:var(--isp)"></i>ISP</div>
           <div class="chip"><i style="background:var(--core)"></i>Backbone</div>
-          <div class="chip"><i style="background:var(--server)"></i>Servidor</div>
+          <div class="chip"><i style="background:var(--server)"></i><span lang="pt">Servidor</span><span lang="en">Server</span></div>
         </div>
-        <h4>Tipos de pacote</h4>
+        <h4><span lang="pt">Tipos de pacote</span><span lang="en">Packet types</span></h4>
         <div class="chips">
-          <div class="chip"><i style="background:var(--c-direct)"></i>Direto</div>
-          <div class="chip"><i style="background:var(--c-request)"></i>Requisição</div>
-          <div class="chip"><i style="background:var(--c-confirm)"></i>Confirmação</div>
-          <div class="chip"><i style="background:var(--c-forward)"></i>Encaminhamento</div>
-          <div class="chip"><i style="background:var(--c-response)"></i>Resposta</div>
+          <div class="chip"><i style="background:var(--c-direct)"></i><span lang="pt">Direto</span><span lang="en">Direct</span></div>
+          <div class="chip"><i style="background:var(--c-request)"></i><span lang="pt">Requisição</span><span lang="en">Request</span></div>
+          <div class="chip"><i style="background:var(--c-confirm)"></i><span lang="pt">Confirmação</span><span lang="en">Acknowledgement</span></div>
+          <div class="chip"><i style="background:var(--c-forward)"></i><span lang="pt">Encaminhamento</span><span lang="en">Forwarding</span></div>
+          <div class="chip"><i style="background:var(--c-response)"></i><span lang="pt">Resposta</span><span lang="en">Response</span></div>
         </div>
       </div>
       <div class="log-panel">
-        <div class="log-panel-head"><span>Log de transmissão</span><button id="clearLog">limpar</button></div>
+        <div class="log-panel-head"><span><span lang="pt">Log de transmissão</span><span lang="en">Transmission log</span></span><button id="clearLog"><span lang="pt">limpar</span><span lang="en">clear</span></button></div>
         <div id="log"></div>
       </div>
     </aside>
@@ -265,22 +266,22 @@
     {id:'A2', x:70,   y:240, type:'client', label:'PC-A2'},
     {id:'A3', x:70,   y:460, type:'client', label:'PC-A3'},
     {id:'A4', x:70,   y:560, type:'client', label:'PC-A4'},
-    {id:'LA', x:250,  y:190, type:'router', label:'Roteador LA'},
-    {id:'LB', x:250,  y:510, type:'router', label:'Roteador LB'},
-    {id:'ISPW1', x:450, y:270, type:'isp', label:'ISP Oeste 1'},
-    {id:'ISPW2', x:450, y:430, type:'isp', label:'ISP Oeste 2'},
+    {id:'LA', x:250,  y:190, type:'router', label:t('Roteador LA', 'Router LA')},
+    {id:'LB', x:250,  y:510, type:'router', label:t('Roteador LB', 'Router LB')},
+    {id:'ISPW1', x:450, y:270, type:'isp', label:t('ISP Oeste 1', 'ISP West 1')},
+    {id:'ISPW2', x:450, y:430, type:'isp', label:t('ISP Oeste 2', 'ISP West 2')},
     // Núcleo
-    {id:'SERVER', x:700, y:100, type:'server', label:'Servidor de Aplicação'},
+    {id:'SERVER', x:700, y:100, type:'server', label:t('Servidor de Aplicação', 'Application Server')},
     {id:'CORE', x:700, y:350, type:'core', label:'Backbone'},
-    {id:'ISPS', x:700, y:520, type:'isp', label:'ISP Sul'},
-    {id:'RS', x:700, y:610, type:'router', label:'Roteador Sul'},
+    {id:'ISPS', x:700, y:520, type:'isp', label:t('ISP Sul', 'ISP South')},
+    {id:'RS', x:700, y:610, type:'router', label:t('Roteador Sul', 'South Router')},
     {id:'CS1', x:610, y:690, type:'client', label:'PC-S1'},
     {id:'CS2', x:790, y:690, type:'client', label:'PC-S2'},
     // Rede Leste
-    {id:'ISPE1', x:950, y:270, type:'isp', label:'ISP Leste 1'},
-    {id:'ISPE2', x:950, y:430, type:'isp', label:'ISP Leste 2'},
-    {id:'RA', x:1150, y:190, type:'router', label:'Roteador RA'},
-    {id:'RB', x:1150, y:510, type:'router', label:'Roteador RB'},
+    {id:'ISPE1', x:950, y:270, type:'isp', label:t('ISP Leste 1', 'ISP East 1')},
+    {id:'ISPE2', x:950, y:430, type:'isp', label:t('ISP Leste 2', 'ISP East 2')},
+    {id:'RA', x:1150, y:190, type:'router', label:t('Roteador RA', 'Router RA')},
+    {id:'RB', x:1150, y:510, type:'router', label:t('Roteador RB', 'Router RB')},
     {id:'B1', x:1330, y:140, type:'client', label:'PC-B1'},
     {id:'B2', x:1330, y:240, type:'client', label:'PC-B2'},
     {id:'B3', x:1330, y:460, type:'client', label:'PC-B3'},
@@ -434,8 +435,8 @@
 
   function assignRoles(originId, destId){
     clearRoles();
-    setRole(originId, 'ORIGEM');
-    setRole(destId, 'DESTINO');
+    setRole(originId, t('ORIGEM', 'SOURCE'));
+    setRole(destId, t('DESTINO', 'DESTINATION'));
   }
 
   function setEdgeActive(a,b,color,active){
@@ -460,7 +461,7 @@
   }
 
   function logMsg(text, type){
-    const time = new Date().toLocaleTimeString('pt-BR', {hour12:false});
+    const time = new Date().toLocaleTimeString(t('pt-BR', 'en-US'), {hour12:false});
     const line = document.createElement('div');
     line.className = 'log-line log-' + (type||'info');
     line.innerHTML = '<span class="log-time">['+time+']</span> ' + text;
@@ -536,7 +537,7 @@
     btnDirect.disabled = b;
     btnServer.disabled = b;
     document.body.classList.toggle('busy', b);
-    statusText.textContent = b ? 'TRANSMITINDO...' : 'OCIOSO';
+    statusText.textContent = b ? t('TRANSMITINDO...', 'TRANSMITTING...') : t('OCIOSO', 'IDLE');
   }
 
   async function runDirect(){
@@ -544,14 +545,14 @@
     const [originId, destId] = pickPair();
     const origin = nodeMap[originId].label, dest = nodeMap[destId].label;
     assignRoles(originId, destId);
-    logMsg('🎲 Sorteio: <b>'+origin+'</b> (origem) → <b>'+dest+'</b> (destino).', 'ok');
+    logMsg(t('🎲 Sorteio: <b>'+origin+'</b> (origem) → <b>'+dest+'</b> (destino).', '🎲 Draw: <b>'+origin+'</b> (source) → <b>'+dest+'</b> (destination).'), 'ok');
 
     const path = bfsPath(originId, destId);
-    logMsg(origin+' inicia o envio direto de um pacote para '+dest+'.', 'A');
+    logMsg(t(origin+' inicia o envio direto de um pacote para '+dest+'.', origin+' starts sending a packet directly to '+dest+'.'), 'A');
     pulse(originId,'sending');
     await traverse(path, {color:'#33c6d6'});
     pulse(destId,'receiving');
-    logMsg('Pacote entregue diretamente a '+dest+', percorrendo roteadores, ISPs e o backbone — sem passar pelo servidor de aplicação.', 'ok');
+    logMsg(t('Pacote entregue diretamente a '+dest+', percorrendo roteadores, ISPs e o backbone — sem passar pelo servidor de aplicação.', 'Packet delivered directly to '+dest+', through routers, ISPs and the backbone — without going through the application server.'), 'ok');
     setBusy(false);
   }
 
@@ -560,45 +561,45 @@
     const [originId, destId] = pickPair();
     const origin = nodeMap[originId].label, dest = nodeMap[destId].label;
     assignRoles(originId, destId);
-    logMsg('🎲 Sorteio: <b>'+origin+'</b> (origem) → <b>'+dest+'</b> (destino).', 'ok');
+    logMsg(t('🎲 Sorteio: <b>'+origin+'</b> (origem) → <b>'+dest+'</b> (destino).', '🎲 Draw: <b>'+origin+'</b> (source) → <b>'+dest+'</b> (destination).'), 'ok');
 
     const pathToServer = bfsPath(originId, 'SERVER');
     const pathServerToOrigin = pathToServer.slice().reverse();
     const pathServerToDest = bfsPath('SERVER', destId);
     const pathDestToServer = pathServerToDest.slice().reverse();
 
-    logMsg(origin+' envia uma requisição para o servidor de aplicação.', 'A');
+    logMsg(t(origin+' envia uma requisição para o servidor de aplicação.', origin+' sends a request to the application server.'), 'A');
     pulse(originId,'sending');
     await traverse(pathToServer, {color:'#4cb8f0'});
 
     pulse('SERVER','processing');
-    logMsg('Servidor recebeu a requisição e está processando...', 'proc');
+    logMsg(t('Servidor recebeu a requisição e está processando...', 'Server received the request and is processing it...'), 'proc');
     await delay(550);
 
-    logMsg('Servidor encaminha a mensagem para '+dest+'.', 'proc');
+    logMsg(t('Servidor encaminha a mensagem para '+dest+'.', 'Server forwards the message to '+dest+'.'), 'proc');
     await traverse(pathServerToDest, {color:'#8b93f2'});
     pulse(destId,'receiving');
-    logMsg(dest+' recebeu a mensagem com sucesso. Servidor confirma o recebimento para '+origin+'.', 'proc');
+    logMsg(t(dest+' recebeu a mensagem com sucesso. Servidor confirma o recebimento para '+origin+'.', dest+' received the message. Server confirms delivery to '+origin+'.'), 'proc');
     await traverse(pathServerToOrigin, {color:'#4fd69b'});
     pulse(originId,'confirmed');
-    logMsg(origin+' recebeu a confirmação de entrega.', 'ok');
+    logMsg(t(origin+' recebeu a confirmação de entrega.', origin+' received the delivery confirmation.'), 'ok');
     await delay(400);
 
-    logMsg(dest+' envia a resposta para o servidor, a caminho de '+origin+'.', 'B');
+    logMsg(t(dest+' envia a resposta para o servidor, a caminho de '+origin+'.', dest+' sends the reply to the server, on its way to '+origin+'.'), 'B');
     pulse(destId,'sending');
     await traverse(pathDestToServer, {color:'#ab8256'});
 
     pulse('SERVER','processing');
-    logMsg('Servidor recebeu a resposta de '+dest+' e está repassando para '+origin+'.', 'proc');
+    logMsg(t('Servidor recebeu a resposta de '+dest+' e está repassando para '+origin+'.', 'Server received the reply from '+dest+' and is passing it on to '+origin+'.'), 'proc');
     await delay(500);
 
-    logMsg('Servidor envia a resposta final para '+origin+'.', 'proc');
+    logMsg(t('Servidor envia a resposta final para '+origin+'.', 'Server sends the final reply to '+origin+'.'), 'proc');
     await traverse(pathServerToOrigin, {color:'#ab8256'});
     pulse(originId,'receiving');
-    logMsg(origin+' recebeu a resposta com sucesso. Servidor confirma o recebimento para '+dest+'.', 'proc');
+    logMsg(t(origin+' recebeu a resposta com sucesso. Servidor confirma o recebimento para '+dest+'.', origin+' received the reply. Server confirms delivery to '+dest+'.'), 'proc');
     await traverse(pathServerToDest, {color:'#5f9c7f'});
     pulse(destId,'confirmed');
-    logMsg('Comunicação via servidor concluída: confirmação, mensagem, resposta e confirmação de recebimento — tudo passou pelo servidor.', 'ok');
+    logMsg(t('Comunicação via servidor concluída: confirmação, mensagem, resposta e confirmação de recebimento — tudo passou pelo servidor.', 'Communication through the server complete: acknowledgement, message, reply and delivery confirmation — everything went through the server.'), 'ok');
     setBusy(false);
   }
 
@@ -606,7 +607,7 @@
   btnServer.addEventListener('click', runViaServer);
   clearLogBtn.addEventListener('click', () => { logEl.innerHTML = ''; });
 
-  logMsg('Sistema pronto. Escolha um modo de transmissão — a cada clique, novos computadores são sorteados.', 'ok');
+  logMsg(t('Sistema pronto. Escolha um modo de transmissão — a cada clique, novos computadores são sorteados.', 'System ready. Choose a transmission mode — every click picks new computers.'), 'ok');
 })();
 </script>
 </body>
