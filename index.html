@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>How It Really Works</title>
+<meta name="description" content="Interactive, visual explanations of computer science concepts: filesystems, memory, networking.">
+<style>
+  :root{
+    --bg:#f4f3ee; --card:#fbfaf6; --ink:#16191b; --soft:#5b615e;
+    --line:#d6d6cd; --accent:#2947c7;
+    --os:#177a69; --mem:#c97a1f; --net:#2947c7;
+  }
+  @media (prefers-color-scheme: dark){
+    :root{ --bg:#131617; --card:#1b1f20; --ink:#e9ebe6; --soft:#9aa19d; --line:#2e3433; --accent:#8ea2ff;
+           --os:#4cc3ab; --mem:#e8a54f; --net:#8ea2ff; }
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{background:var(--bg);color:var(--ink);font:16px/1.55 system-ui,-apple-system,"Segoe UI",sans-serif;
+       -webkit-font-smoothing:antialiased}
+  main{max-width:960px;margin:0 auto;padding:72px 24px 48px}
+  .kicker{font:600 12px/1 ui-monospace,"JetBrains Mono",monospace;letter-spacing:.14em;text-transform:uppercase;color:var(--soft)}
+  h1{font-size:clamp(36px,6vw,56px);line-height:1.05;letter-spacing:-.02em;margin:14px 0 16px}
+  .lead{max-width:620px;color:var(--soft);font-size:18px}
+  .lang{margin-top:12px;font-size:14px;color:var(--soft)}
+  section{margin-top:56px}
+  h2{font:600 12px/1 ui-monospace,"JetBrains Mono",monospace;letter-spacing:.14em;text-transform:uppercase;
+     color:var(--soft);padding-bottom:12px;border-bottom:1px solid var(--line);margin-bottom:20px}
+  .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(270px,1fr));gap:16px}
+  a.card{display:flex;flex-direction:column;gap:8px;padding:20px;background:var(--card);border:1px solid var(--line);
+         border-radius:6px;color:inherit;text-decoration:none;border-top:3px solid var(--c);
+         transition:transform .15s ease,border-color .15s ease}
+  a.card:hover{transform:translateY(-2px);border-color:var(--c)}
+  a.card:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+  .tag{font:600 11px/1 ui-monospace,monospace;letter-spacing:.1em;text-transform:uppercase;color:var(--c)}
+  .card h3{font-size:19px;line-height:1.25}
+  .card p{color:var(--soft);font-size:15px}
+  .card .go{margin-top:auto;padding-top:6px;font-size:14px;font-weight:600;color:var(--c)}
+  .os{--c:var(--os)} .mem{--c:var(--mem)} .net{--c:var(--net)}
+  .note{margin-top:56px;padding:18px 20px;border:1px dashed var(--line);border-radius:6px;color:var(--soft);font-size:14px}
+  footer{margin-top:32px;font-size:14px;color:var(--soft)}
+  footer a{color:var(--accent)}
+</style>
+</head>
+<body>
+<main>
+  <div class="kicker">Visual computer science</div>
+  <h1>How It Really Works</h1>
+  <p class="lead">Interactive pages that make visible the concepts that usually live only as text or static diagrams: what a filesystem does with your file, where a variable sits in memory, how a packet reaches a process.</p>
+  <p class="lang">The visualizations are in Portuguese.</p>
+
+  <section>
+    <h2>Operating systems &amp; memory</h2>
+    <div class="grid">
+      <a class="card os" href="filesystem/filesystem.html">
+        <span class="tag">Filesystem</span>
+        <h3>The disk doesn't know what a file is</h3>
+        <p>How files and directories become metadata and blocks on disk.</p>
+        <span class="go">Open →</span>
+      </a>
+      <a class="card mem" href="memory/index.html">
+        <span class="tag">Memory</span>
+        <h3>Stack &amp; Heap simulator</h3>
+        <p>Declare integers, strings and arrays and watch the bytes and hex addresses on the heap, with the pointer on the stack.</p>
+        <span class="go">Open →</span>
+      </a>
+    </div>
+  </section>
+
+  <section>
+    <h2>Networking</h2>
+    <div class="grid">
+      <a class="card net" href="networking/pacote-socket-processo.html">
+        <span class="tag">Sockets</span>
+        <h3>Packet ↔ Socket ↔ Process</h3>
+        <p>Why "the packet goes to the process" is misleading: there is always a socket in between.</p>
+        <span class="go">Open →</span>
+      </a>
+      <a class="card net" href="networking/netmap.html">
+        <span class="tag">Routing</span>
+        <h3>NETMAP: packet routing</h3>
+        <p>A fictional network of clients, routers, ISPs and a backbone, with packets animated hop by hop.</p>
+        <span class="go">Open →</span>
+      </a>
+      <a class="card net" href="networking/rdt3.0.html">
+        <span class="tag">Transport</span>
+        <h3>Reliable data transfer (rdt3.0)</h3>
+        <p>Stop-and-wait, ACK/NAK, sequence numbers and timeouts over a channel that corrupts and loses packets.</p>
+        <span class="go">Open →</span>
+      </a>
+    </div>
+  </section>
+
+  <p class="note">These are didactic abstractions, not faithful simulations: many real details are left out on purpose so each page can focus on one idea. Parts were made with the help of AI. Use them to build intuition, and turn to documentation, RFCs and textbooks for precision.</p>
+
+  <footer>Source on <a href="https://github.com/kaiq-byte/how-it-really-works">GitHub</a>.</footer>
+</main>
+</body>
+</html>
